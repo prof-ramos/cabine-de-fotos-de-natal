@@ -446,6 +446,8 @@
           snow: true,
           holly: true,
           stream: null,
+          cameraRequest: 0,
+          opening: false,
           facing: "user",
           importing: false,
           importId: 0,
@@ -919,11 +921,13 @@
             mainBtnLabel.textContent = "Ligar a câmera";
             mainBtn.disabled = false;
           }
-          if (state.importing) mainBtn.disabled = true;
+          if (state.importing || state.opening) mainBtn.disabled = true;
           uploadBtn.disabled = state.capturing;
-          cameraTools.hidden = !state.stream && !state.importing && filledCount() === 0;
+          cameraTools.hidden = !state.stream && !state.opening && !state.importing && filledCount() === 0;
           flipBtn.hidden = !state.stream;
-          stopBtn.hidden = !state.stream;
+          flipBtn.disabled = state.opening || state.capturing;
+          stopBtn.hidden = !state.stream && !state.opening;
+          clearBtn.disabled = state.capturing;
           clearBtn.hidden = !state.importing && filledCount() === 0;
           cancelBtn.hidden = !state.capturing;
         }
@@ -937,18 +941,38 @@
           stage.classList.remove("live");
         }
 
-        function startCamera() {
+        function startCamera(requestedFacing) {
+          if (state.opening || state.capturing) return;
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             setStatus("Este navegador não liberou a câmera aqui dentro. Sem problema: escolha 4 fotos da galeria.", true);
             return Promise.resolve(false);
           }
+          var request = ++state.cameraRequest;
+          state.opening = true;
+          updateMainBtn();
           setStatus("Pedindo permissão da câmera…");
           return navigator.mediaDevices.getUserMedia({
-            video: { facingMode: state.facing, width: { ideal: 1280 }, height: { ideal: 960 } },
+            video: { facingMode: requestedFacing, width: { ideal: 1280 }, height: { ideal: 960 } },
             audio: false
           }).then(function (stream) {
+            var track = stream.getVideoTracks()[0];
+            if (request !== state.cameraRequest || !track || track.readyState !== "live") {
+              stream.getTracks().forEach(function (item) { item.stop(); });
+              if (request !== state.cameraRequest) return false;
+              throw new Error("Câmera indisponível");
+            }
+            var settings = track.getSettings ? track.getSettings() : {};
             stopStream();
+            state.opening = false;
+            state.facing = settings.facingMode || requestedFacing;
             state.stream = stream;
+            track.addEventListener("ended", function () {
+              if (state.stream !== stream) return;
+              state.cancelToken++;
+              stopStream();
+              finishCapture();
+              setStatus("A câmera foi desconectada. Ligue novamente ou escolha fotos da galeria.", true);
+            });
             video.srcObject = stream;
             video.classList.toggle("mirror", state.facing === "user");
             stage.classList.add("live");
@@ -957,12 +981,16 @@
             refreshAll(); updateMainBtn();
             return true;
           }).catch(function (err) {
-            var msg = "Não consegui ligar a câmera. Você pode enviar 4 fotos da galeria.";
+            if (request !== state.cameraRequest) return false;
+            state.opening = false;
+            if (state.stream && !state.stream.active) stopStream();
+            var msg = "Não consegui ligar a câmera. Escolha fotos da galeria.";
             if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
               msg = "A permissão da câmera foi negada. Libere o acesso nas configurações do navegador — ou escolha 4 fotos da galeria.";
             } else if (err && err.name === "NotFoundError") {
               msg = "Nenhuma câmera foi encontrada neste aparelho. Escolha 4 fotos da galeria.";
             }
+            if (state.stream) msg = "Não foi possível trocar a câmera. A anterior continua ligada.";
             setStatus(msg, true);
             updateMainBtn();
             return false;
@@ -990,7 +1018,7 @@
         function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
         function captureSequence(indices) {
-          if (!state.stream || state.capturing || state.importing) return;
+          if (!state.stream || state.capturing || state.importing || state.opening) return;
           var token = ++state.cancelToken;
           state.capturing = true;
           updateMainBtn(); refreshThumbs();
@@ -1023,10 +1051,9 @@
                 flashEl.classList.add("go");
                 beep(1320, 0.09, 0.07);
                 var frame = captureFrame();
-                if (frame) {
-                  state.photos[idx] = frame;
-                  refreshAll();
-                }
+                if (!frame) throw new Error("Quadro indisponível");
+                state.photos[idx] = frame;
+                refreshAll();
                 if (step < indices.length - 1) {
                   poseText.textContent = "Próxima pose…";
                   return sleep(650);
@@ -1063,7 +1090,7 @@
         mainBtn.addEventListener("click", function () {
           if (state.capturing) return;
           if (!state.stream) {
-            startCamera();
+            startCamera(state.facing);
           } else {
             var empty = [];
             state.photos.forEach(function (photo, i) { if (!photo) empty.push(i); });
@@ -1073,11 +1100,12 @@
 
         flipBtn.addEventListener("click", function () {
           if (state.capturing) return;
-          state.facing = state.facing === "user" ? "environment" : "user";
-          startCamera();
+          startCamera(state.facing === "user" ? "environment" : "user");
         });
 
         stopBtn.addEventListener("click", function () {
+          state.cameraRequest++;
+          state.opening = false;
           state.cancelToken++;
           stopStream();
           finishCapture();
