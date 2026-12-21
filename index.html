@@ -720,7 +720,20 @@
           }
         }
 
+        var pendingRender = null;
+        function scheduleRender() {
+          if (pendingRender !== null) return;
+          pendingRender = requestAnimationFrame(function () {
+            pendingRender = null;
+            renderStrip();
+          });
+        }
+
         function renderStrip() {
+          if (pendingRender !== null) {
+            cancelAnimationFrame(pendingRender);
+            pendingRender = null;
+          }
           var tpl = state.template;
           var isStrip = state.layout === "tirinha";
           var W, H, pad, gap, pw, ph, headerH, footerH;
@@ -882,8 +895,8 @@
           });
         });
 
-        titleInput.addEventListener("input", renderStrip);
-        subtitleInput.addEventListener("input", renderStrip);
+        titleInput.addEventListener("input", scheduleRender);
+        subtitleInput.addEventListener("input", scheduleRender);
 
         /* ---------- sound (soft beeps + shutter) ---------- */
         var audioCtx = null;
