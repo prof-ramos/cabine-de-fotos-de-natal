@@ -706,14 +706,20 @@
           ctx.restore();
         }
 
-        function fitFont(ctx, text, maxW, startPx, family) {
+        function fitFont(ctx, text, maxW, startPx, family, weight, spacing) {
           var px = startPx;
-          ctx.font = px + "px " + family;
-          while (ctx.measureText(text).width > maxW && px > 30) {
-            px -= 4;
-            ctx.font = px + "px " + family;
+          ctx.font = weight + " " + px + "px " + family;
+          if ("letterSpacing" in ctx) {
+            ctx.letterSpacing = spacing + "px";
+            while (spacing > 0 && ctx.measureText(text).width > maxW) {
+              spacing--;
+              ctx.letterSpacing = spacing + "px";
+            }
           }
-          return px;
+          while (px > 12 && ctx.measureText(text).width > maxW) {
+            px--;
+            ctx.font = weight + " " + px + "px " + family;
+          }
         }
 
         function renderStrip() {
@@ -788,18 +794,22 @@
           ctx.fillStyle = tpl.ink;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          fitFont(ctx, title, W - 240, isStrip ? 118 : 128, "'Great Vibes', cursive");
-          ctx.fillText(title, cx, footerTop + 152);
-          if (subtitle) {
-            ctx.fillStyle = tpl.soft;
-            var sub = subtitle.toUpperCase();
-            fitFont(ctx, sub, W - 220, 40, "'Nunito Sans', sans-serif");
-            ctx.font = "800 " + ctx.font;
-            try { ctx.letterSpacing = "6px"; } catch (e) { /* older browser */ }
-            ctx.fillText(sub, cx, footerTop + 240);
-            try { ctx.letterSpacing = "0px"; } catch (e) { /* ignore */ }
-          }
+          var titleWidth = W - 240;
+          fitFont(ctx, title, titleWidth, isStrip ? 118 : 128, "'Great Vibes', cursive", 400, 0);
+          ctx.fillText(title, cx, footerTop + 152, titleWidth);
           ctx.restore();
+
+          if (subtitle) {
+            var sub = subtitle.toUpperCase();
+            ctx.save();
+            ctx.fillStyle = tpl.soft;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            var subWidth = W - 220;
+            fitFont(ctx, sub, subWidth, 40, "'Nunito Sans', sans-serif", 800, 6);
+            ctx.fillText(sub, cx, footerTop + 240, subWidth);
+            ctx.restore();
+          }
 
           if (state.holly) {
             drawHolly(ctx, 74, H - 96, 0.95, false);
