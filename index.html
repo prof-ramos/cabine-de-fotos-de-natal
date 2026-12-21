@@ -1018,18 +1018,28 @@
           });
 
           chain.then(function () {
-            state.capturing = false;
-            countdownEl.classList.remove("show");
-            if (token === state.cancelToken) {
-              if (filledCount() === 4) {
-                poseText.textContent = "Quatro fotos prontas";
-                setStatus("As 4 fotos estão prontas. Escolha o modelo, escreva o recado e baixe o PNG.");
-              } else {
-                poseText.textContent = "Prepare-se…";
-              }
+            if (token !== state.cancelToken) return;
+            finishCapture();
+            if (filledCount() === 4) {
+              poseText.textContent = "Quatro fotos prontas";
+              setStatus("As 4 fotos estão prontas. Escolha o modelo, escreva o recado e baixe o PNG.");
+            } else {
+              poseText.textContent = "Prepare-se…";
             }
-            refreshAll(); updateMainBtn();
+          }).catch(function () {
+            if (token !== state.cancelToken) return;
+            finishCapture();
+            poseText.textContent = "Contagem interrompida";
+            setStatus("Não foi possível fotografar. Confira a câmera e tente novamente.", true);
           });
+        }
+
+        function finishCapture() {
+          state.capturing = false;
+          countdownEl.classList.remove("show");
+          flashEl.classList.remove("go");
+          refreshAll();
+          updateMainBtn();
         }
 
         mainBtn.addEventListener("click", function () {
@@ -1049,12 +1059,11 @@
 
         stopBtn.addEventListener("click", function () {
           state.cancelToken++;
-          state.capturing = false;
           stopStream();
+          finishCapture();
           setStatus(filledCount() === 4
             ? "Câmera desligada. Sua tirinha continua pronta para baixar."
             : "Câmera desligada. Ligue de novo quando quiser continuar.");
-          refreshAll(); updateMainBtn();
         });
 
         clearBtn.addEventListener("click", function () {
@@ -1067,11 +1076,9 @@
 
         cancelBtn.addEventListener("click", function () {
           state.cancelToken++;
-          state.capturing = false;
-          countdownEl.classList.remove("show");
+          finishCapture();
           poseText.textContent = "Contagem interrompida";
           setStatus("Contagem interrompida — as fotos já tiradas foram mantidas.");
-          refreshAll(); updateMainBtn();
         });
 
         /* ---------- upload fallback ---------- */
