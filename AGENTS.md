@@ -14,11 +14,11 @@ Use HTTPS for camera testing on a separate phone. Opening `index.html` directly 
 
 ## Coding Style
 
-Use two spaces per indentation level, double quotes, and JavaScript semicolons. Keep helpers inside the existing script closure. Use camelCase for functions and DOM IDs, uppercase for configuration tables, and kebab-case for CSS custom properties such as `--green-bright`. Write interface text and README updates in Brazilian Portuguese. No formatter or linter is configured.
+Use two spaces per indentation level, double quotes, and JavaScript semicolons. Keep helpers inside the existing script closure. Use camelCase for functions and DOM IDs, uppercase for configuration tables, and kebab-case for CSS custom properties such as `--on-green`. Write interface text and README updates in Brazilian Portuguese. No formatter or linter is configured.
 
-## Manual Testing
+## Browser Testing
 
-There is no automated test suite or coverage threshold. Check affected flows on desktop and mobile.
+Install development dependencies with `npm ci` and `npx playwright install chromium`. Run `npm test` with port 8000 free, or set `CABINE_PORT`. Add Playwright cases in `tests/*.spec.js`. Use synthetic photos and simulated cameras. Check affected flows on desktop and mobile.
 
 1. Capture four photos and retake one. Verify the other three stay in place.
 2. Deny camera access and import four distinct gallery images. Confirm their order.
@@ -29,7 +29,7 @@ Keep photos on the device. Check the browser’s Network panel for unexpected im
 
 ## Commits and Pull Requests
 
-The sole commit uses a short Portuguese subject, `Cabine de fotos de Natal no navegador`. Follow that style. Describe the change, link relevant issues, and list browsers and flows tested. For visual changes, include screenshots using nonpersonal sample images.
+The initial commit uses a short Portuguese subject, `Cabine de fotos de Natal no navegador`. Follow that style. Describe the change, link relevant issues, and list browsers and flows tested. For visual changes, include screenshots using nonpersonal sample images.
 
 ## Agent skills
 

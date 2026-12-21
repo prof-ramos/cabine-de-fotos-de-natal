@@ -93,7 +93,7 @@
         background: var(--card-2); color: var(--green); font-size: 0.875rem; font-variant-numeric: tabular-nums;
       }
       .jump { display: none; }
-      #h-style, #h-preview { scroll-margin-top: 20px; }
+      #hStyle, #hPreview { scroll-margin-top: 20px; }
       @media (max-width: 880px) {
         .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
         .jump { display: inline-block; color: var(--green); padding: 12px 0; text-underline-offset: 4px; }
@@ -295,8 +295,8 @@
       <div class="layout">
         <div class="controls-col">
           <!-- STEP 1: camera -->
-          <section class="panel" aria-labelledby="h-camera">
-            <h2 id="h-camera"><span class="step">1</span> Tire as quatro fotos</h2>
+          <section class="panel" aria-labelledby="hCamera">
+            <h2 id="hCamera"><span class="step">1</span> Tire as quatro fotos</h2>
 
             <div class="capture">
               <div class="stage" id="stage">
@@ -328,7 +328,7 @@
                   <circle cx="8" cy="9" r="1.5" stroke="currentColor" stroke-width="1.5"/>
                   <path d="m3 17 5-4 3 2 5-5 5 5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
                 </svg>
-                Escolher da galeria
+                <span id="uploadLabel">Escolher da galeria</span>
               </button>
               <input type="file" id="fileInput" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1" />
             </div>
@@ -344,8 +344,8 @@
           </section>
 
           <!-- STEP 2: style -->
-          <section class="panel" aria-labelledby="h-style">
-            <h2 id="h-style" tabindex="-1"><span class="step">2</span> Personalize sua tirinha</h2>
+          <section class="panel" aria-labelledby="hStyle">
+            <h2 id="hStyle" tabindex="-1"><span class="step">2</span> Personalize sua tirinha</h2>
             <div class="swatches" id="swatches" role="group" aria-label="Modelo da tirinha"></div>
 
             <h3>Formato</h3>
@@ -363,12 +363,12 @@
               <button type="button" class="pill" id="toggleSnow" aria-pressed="true">Neve</button>
               <button type="button" class="pill" id="toggleHolly" aria-pressed="true">Azevinho</button>
             </div>
-            <a class="jump" href="#h-preview">Ver prévia</a>
+            <a class="jump" href="#hPreview">Ver prévia</a>
           </section>
 
           <!-- STEP 3: words -->
-          <section class="panel" aria-labelledby="h-words">
-            <h2 id="h-words"><span class="step">3</span> Escreva seu recado</h2>
+          <section class="panel" aria-labelledby="hWords">
+            <h2 id="hWords"><span class="step">3</span> Escreva seu recado</h2>
             <div class="field">
               <label for="titleInput">Título</label>
               <input type="text" id="titleInput" maxlength="34" value="Feliz Natal!" autocomplete="off" />
@@ -382,8 +382,8 @@
 
         <!-- Preview + download -->
         <div class="preview-col">
-          <section class="panel" aria-labelledby="h-preview">
-            <h2 id="h-preview" tabindex="-1"><span class="step">4</span> Sua tirinha</h2>
+          <section class="panel" aria-labelledby="hPreview">
+            <h2 id="hPreview" tabindex="-1"><span class="step">4</span> Sua tirinha</h2>
             <div class="preview-stage">
               <canvas id="stripCanvas" width="880" height="2820" aria-label="Prévia da tirinha de Natal"></canvas>
             </div>
@@ -402,7 +402,7 @@
               </button>
             </div>
             <p class="download-note" id="downloadNote" role="status"></p>
-            <a class="jump" href="#h-style">Voltar à personalização</a>
+            <a class="jump" href="#hStyle">Voltar à personalização</a>
           </section>
         </div>
       </div>
@@ -469,6 +469,7 @@
         var stopBtn = document.getElementById("stopBtn");
         var clearBtn = document.getElementById("clearBtn");
         var cancelBtn = document.getElementById("cancelBtn");
+        var uploadLabel = document.getElementById("uploadLabel");
         var fileInput = document.getElementById("fileInput");
         var thumbsBox = document.getElementById("thumbs");
         var downloadNote = document.getElementById("downloadNote");
@@ -485,6 +486,12 @@
         }
         function filledCount() {
           return state.photos.filter(Boolean).length;
+        }
+
+        function emptySlots() {
+          var slots = [];
+          state.photos.forEach(function (photo, i) { if (!photo) slots.push(i); });
+          return slots;
         }
 
         /* ---------- thumbnails ---------- */
@@ -511,7 +518,7 @@
               } else if (!state.photos[idx]) {
                 setStatus("Ligue a câmera ou escolha fotos para preencher o espaço " + (idx + 1) + ".");
               } else {
-                setStatus("Ligue a câmera para refazer esta foto, ou escolha outra da galeria.");
+                setStatus("Ligue a câmera para refazer esta foto.");
               }
             });
             thumbsBox.appendChild(b);
@@ -525,8 +532,9 @@
             th.btn.classList.toggle("filled", !!p);
             th.btn.classList.toggle("retakable", !!p && !!state.stream && !state.capturing);
             th.btn.setAttribute("aria-label", p ? "Foto " + (i + 1) + (state.stream ? " — toque para refazer" : "") : "Foto " + (i + 1) + " (vazia)");
+            var ctx = th.canvas.getContext("2d");
+            ctx.clearRect(0, 0, th.canvas.width, th.canvas.height);
             if (p) {
-              var ctx = th.canvas.getContext("2d");
               ctx.filter = state.filter.css;
               ctx.drawImage(p, 0, 0, 200, 150);
               ctx.filter = "none";
@@ -535,6 +543,7 @@
           });
           var remaining = 4 - filledCount();
           var isStrip = state.layout === "tirinha";
+          uploadLabel.textContent = remaining ? "Escolher da galeria" : "Substituir as 4 fotos";
           downloadBtn.disabled = remaining > 0;
           printSheetBtn.disabled = remaining > 0 || !isStrip;
           var note = "";
@@ -1077,7 +1086,7 @@
 
           chain.then(function () {
             if (token !== state.cancelToken) return;
-            finishCapture();
+            finishCapture({ keepFlash: true });
             if (filledCount() === 4) {
               poseText.textContent = "Quatro fotos prontas";
               setStatus("As 4 fotos estão prontas. Escolha o modelo, escreva o recado e baixe o PNG.");
@@ -1092,10 +1101,14 @@
           });
         }
 
-        function finishCapture() {
+        flashEl.addEventListener("animationend", function () {
+          flashEl.classList.remove("go");
+        });
+
+        function finishCapture({ keepFlash = false } = {}) {
           state.capturing = false;
           countdownEl.classList.remove("show");
-          flashEl.classList.remove("go");
+          if (!keepFlash) flashEl.classList.remove("go");
           refreshAll();
           updateMainBtn();
         }
@@ -1105,8 +1118,7 @@
           if (!state.stream) {
             startCamera(state.facing);
           } else {
-            var empty = [];
-            state.photos.forEach(function (photo, i) { if (!photo) empty.push(i); });
+            var empty = emptySlots();
             captureSequence(empty.length ? empty : [0, 1, 2, 3]);
           }
         });
@@ -1182,8 +1194,7 @@
 
           var id = ++state.importId;
           var next = state.photos.slice();
-          var slots = [];
-          next.forEach(function (photo, i) { if (!photo) slots.push(i); });
+          var slots = emptySlots();
           state.importing = true;
           updateMainBtn();
           try {

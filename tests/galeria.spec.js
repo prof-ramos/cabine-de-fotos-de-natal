@@ -19,7 +19,7 @@ async function select(page, colors) {
 
 function pixels(page) {
   return page.locator(".thumb.filled canvas").evaluateAll(canvases =>
-    canvases.map(c => c.getContext("2d").getImageData(100, 75, 1, 1).data[0]));
+    canvases.map(c => Array.from(c.getContext("2d").getImageData(100, 75, 1, 1).data.slice(0, 3))));
 }
 
 test.beforeEach(async ({ page }) => {
@@ -30,7 +30,8 @@ test.beforeEach(async ({ page }) => {
 test("lote inválido ou incompleto preserva as quatro fotos e o download", async ({ page }) => {
   await select(page, ["white", "black", "gray", "red"]);
   await expect(page.locator("#downloadBtn")).toBeEnabled();
-  const original = [255, 0, 128, 255];
+  await expect(page.locator("#uploadBtn")).toContainText("Substituir as 4 fotos");
+  const original = [[255, 255, 255], [0, 0, 0], [128, 128, 128], [255, 0, 0]];
   for (const batch of [[null], ["blue"], ["blue", "white", null, "gray"]]) {
     await select(page, batch);
     await expect(page.locator("#status")).toHaveClass(/error/);
@@ -38,15 +39,17 @@ test("lote inválido ou incompleto preserva as quatro fotos e o download", async
     await expect(page.locator("#downloadBtn")).toBeEnabled();
   }
   await select(page, ["black", "white", "red", "gray"]);
-  await expect.poll(() => pixels(page)).toEqual([0, 255, 255, 128]);
+  await expect.poll(() => pixels(page)).toEqual([[0, 0, 0], [255, 255, 255], [255, 0, 0], [128, 128, 128]]);
 });
 
 test("lotes concorrentes, excesso e limpeza não alteram fotos já confirmadas", async ({ page }) => {
   await select(page, ["gray", "black"]);
   await expect(page.locator(".thumb.filled")).toHaveCount(2);
+  await page.locator(".thumb").first().click();
+  await expect(page.locator("#status")).toContainText("Ligue a câmera para refazer esta foto.");
   await select(page, ["white", "white", "white"]);
   await expect(page.locator("#status")).toHaveClass(/error/);
-  expect(await pixels(page)).toEqual([128, 0]);
+  expect(await pixels(page)).toEqual([[128, 128, 128], [0, 0, 0]]);
 
   await page.evaluate(() => {
     const decode = HTMLImageElement.prototype.decode;
@@ -62,20 +65,40 @@ test("lotes concorrentes, excesso e limpeza não alteram fotos já confirmadas",
     URL.revokeObjectURL = url => { active.delete(url); revoke(url); };
     window.activeURLs = active;
     HTMLImageElement.prototype.decode = function () {
-      return new Promise(resolve => pending.push(() => resolve(decode.call(this))));
+      return new Promise(resolve => pending.push(async () => { await decode.call(this); resolve(); }));
     };
   });
   await select(page, ["white"]);
   await select(page, ["black", "white"]);
   await page.evaluate(() => pending.splice(1).reverse().forEach(resume => resume()));
-  await expect.poll(() => pixels(page)).toEqual([128, 0, 0, 255]);
+  await expect.poll(() => pixels(page)).toEqual([[128, 128, 128], [0, 0, 0], [0, 0, 0], [255, 255, 255]]);
   await page.evaluate(() => pending.shift()());
   await page.waitForFunction(() => activeURLs.size === 0);
-  expect(await pixels(page)).toEqual([128, 0, 0, 255]);
+  expect(await pixels(page)).toEqual([[128, 128, 128], [0, 0, 0], [0, 0, 0], [255, 255, 255]]);
+  await select(page, ["red", "blue", "lime", "white"]);
+  await page.evaluate(async () => {
+    for (const resume of pending.splice(0).reverse()) await resume();
+  });
+  await expect.poll(() => pixels(page)).toEqual([[255, 0, 0], [0, 0, 255], [0, 255, 0], [255, 255, 255]]);
   await select(page, ["white", "white", "white", "white"]);
   await page.locator("#clearBtn").click();
   await page.evaluate(() => pending.forEach(resume => resume()));
   await page.waitForFunction(() => activeURLs.size === 0);
   await expect(page.locator(".thumb.filled")).toHaveCount(0);
   await expect(page.locator("#downloadBtn")).toBeDisabled();
+});
+
+test("miniaturas transparentes não acumulam pixels de fotos anteriores", async ({ page }) => {
+  await select(page, Array(4).fill("red"));
+  await expect(page.locator(".thumb.filled")).toHaveCount(4);
+  const firstPixel = () => page.locator(".thumb canvas").first().evaluate(c => {
+    return Array.from(c.getContext("2d").getImageData(100, 75, 1, 1).data);
+  });
+  await select(page, Array(4).fill("rgba(0,0,255,0.5)"));
+  await expect.poll(firstPixel).toEqual([0, 0, 255, 128]);
+  await select(page, [null, "red", "red", "red"]);
+  await expect(page.locator("#status.error")).toBeVisible();
+  expect(await firstPixel()).toEqual([0, 0, 255, 128]);
+  await page.locator("#clearBtn").click();
+  expect(await firstPixel()).toEqual([0, 0, 0, 0]);
 });

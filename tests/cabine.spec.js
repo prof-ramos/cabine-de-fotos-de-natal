@@ -70,6 +70,10 @@ async function thumbnailPixels(page) {
 test("câmera captura quatro poses e refaz só a segunda", async ({ page }) => {
   test.setTimeout(45000);
   await page.goto("/");
+  await page.evaluate(() => {
+    window.flashes = 0;
+    document.querySelector("#flash").addEventListener("animationstart", () => window.flashes++);
+  });
   const main = page.locator("#mainBtn");
   await main.click();
   await expect(page.locator("#stage.live")).toBeVisible();
@@ -77,6 +81,7 @@ test("câmera captura quatro poses e refaz só a segunda", async ({ page }) => {
   await expect(page.locator(".thumb.filled")).toHaveCount(4, { timeout: 30000 });
   await expect(main).toBeEnabled();
   await expect(page.locator("#countdown")).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.flashes)).toBe(4);
   const before = await thumbnailPixels(page);
 
   await page.locator(".thumb").nth(1).click();
@@ -84,6 +89,7 @@ test("câmera captura quatro poses e refaz só a segunda", async ({ page }) => {
   await expect(main).toBeEnabled({ timeout: 10000 });
   await expect(page.locator("#countdown")).toBeHidden();
   await expect(page.locator(".thumb.filled")).toHaveCount(4);
+  await expect.poll(() => page.evaluate(() => window.flashes)).toBe(5);
   const after = await thumbnailPixels(page);
   expect(after[1]).not.toEqual(before[1]);
   for (const i of [0, 2, 3]) expect(after[i]).toEqual(before[i]);
@@ -197,5 +203,11 @@ test("visor responsivo mantém instruções e botão inicial na primeira tela", 
       expect(box.y + box.height).toBeLessThanOrEqual(stage.y + stage.height);
     }
     await expect(page.locator("#mainBtn")).toBeInViewport({ ratio: 1 });
+    if (width < 880) {
+      await page.getByText("Ver prévia", { exact: true }).click();
+      await expect(page.getByRole("heading", { name: /Sua tirinha/ })).toBeFocused();
+      await page.getByText("Voltar à personalização").click();
+      await expect(page.getByRole("heading", { name: /Personalize/ })).toBeFocused();
+    }
   }
 });
