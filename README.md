@@ -9,7 +9,7 @@ Cabine de fotos de Natal que roda inteiramente no navegador, em um único arquiv
 3. Escolha o modelo da tirinha (Clássica, Pinheiro, Noite dourada ou Neve), o formato (tirinha ou grade 2×2), um dos 5 filtros, os enfeites (luzinhas, neve, azevinho) e escreva título e assinatura.
 4. Baixe a tirinha em PNG ou a folha 10×15 com duas tirinhas para imprimir e recortar.
 
-Sem câmera, dá para enviar 4 fotos da galeria.
+Use **Escolher da galeria** para preencher as vagas em ordem. Para substituir uma montagem completa, selecione quatro imagens juntas. Se algum arquivo falhar ou a seleção exceder as vagas, as fotos anteriores serão mantidas.
 
 > **Atenção:** navegadores só liberam a câmera em contexto seguro (HTTPS ou `localhost`). Abrir o arquivo direto (`file://`) pode bloquear a câmera em alguns aparelhos; nesse caso, sirva a pasta com um servidor local, por exemplo `python3 -m http.server` e acesse `http://localhost:8000`, ou publique em qualquer hospedagem HTTPS.
 

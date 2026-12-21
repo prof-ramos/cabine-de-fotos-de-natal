@@ -447,6 +447,8 @@
           holly: true,
           stream: null,
           facing: "user",
+          importing: false,
+          importId: 0,
           capturing: false,
           cancelToken: 0
         };
@@ -903,10 +905,12 @@
             mainBtnLabel.textContent = "Ligar a câmera";
             mainBtn.disabled = false;
           }
-          cameraTools.hidden = !state.stream && filledCount() === 0;
+          if (state.importing) mainBtn.disabled = true;
+          uploadBtn.disabled = state.capturing;
+          cameraTools.hidden = !state.stream && !state.importing && filledCount() === 0;
           flipBtn.hidden = !state.stream;
           stopBtn.hidden = !state.stream;
-          clearBtn.hidden = filledCount() === 0;
+          clearBtn.hidden = !state.importing && filledCount() === 0;
           cancelBtn.hidden = !state.capturing;
         }
 
@@ -972,7 +976,7 @@
         function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
         function captureSequence(indices) {
-          if (!state.stream || state.capturing) return;
+          if (!state.stream || state.capturing || state.importing) return;
           var token = ++state.cancelToken;
           state.capturing = true;
           updateMainBtn(); refreshThumbs();
@@ -1059,6 +1063,8 @@
 
         clearBtn.addEventListener("click", function () {
           if (state.capturing) return;
+          state.importId++;
+          state.importing = false;
           state.photos = [null, null, null, null];
           setStatus("Fotos apagadas. Comece de novo quando quiser.");
           if (state.stream) poseText.textContent = "Enquadre todo mundo";
@@ -1088,50 +1094,65 @@
           return c;
         }
 
-        document.getElementById("uploadBtn").addEventListener("click", function () {
+        var uploadBtn = document.getElementById("uploadBtn");
+        uploadBtn.addEventListener("click", function () {
           fileInput.click();
         });
 
-        fileInput.addEventListener("change", function () {
-          var files = Array.prototype.slice.call(fileInput.files || []);
+        async function readPhoto(file) {
+          var url = URL.createObjectURL(file);
+          try {
+            var image = new Image();
+            image.src = url;
+            await image.decode();
+            return imageToPhotoCanvas(image);
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        }
+
+        fileInput.addEventListener("change", async function () {
+          var files = Array.from(fileInput.files);
           fileInput.value = "";
-          if (!files.length) return;
-          if (filledCount() === 4) state.photos = [null, null, null, null];
-          var emptySlots = [];
-          state.photos.forEach(function (p, i) { if (!p) emptySlots.push(i); });
-          var toLoad = files.slice(0, emptySlots.length);
-          var loaded = 0, failed = 0;
-          setStatus("Carregando suas fotos…");
+          if (!files.length || state.capturing) return;
 
-          toLoad.forEach(function (file, k) {
-            var url = URL.createObjectURL(file);
-            var img = new Image();
-            img.onload = function () {
-              state.photos[emptySlots[k]] = imageToPhotoCanvas(img);
-              URL.revokeObjectURL(url);
-              loaded++;
-              refreshAll(); updateMainBtn();
-              if (loaded + failed === toLoad.length) finishUpload(loaded, failed);
-            };
-            img.onerror = function () {
-              URL.revokeObjectURL(url);
-              failed++;
-              if (loaded + failed === toLoad.length) finishUpload(loaded, failed);
-            };
-            img.src = url;
-          });
-
-          function finishUpload(ok, bad) {
-            if (filledCount() === 4) {
+          var id = ++state.importId;
+          var next = state.photos.slice();
+          var slots = [];
+          next.forEach(function (photo, i) { if (!photo) slots.push(i); });
+          state.importing = true;
+          updateMainBtn();
+          try {
+            if (!slots.length) {
+              if (files.length !== 4) {
+                setStatus("Para substituir a montagem, escolha quatro fotos juntas.", true);
+                return;
+              }
+              slots = [0, 1, 2, 3];
+            }
+            if (files.length > slots.length) {
+              setStatus("Escolha apenas as fotos que faltam para completar a tirinha.", true);
+              return;
+            }
+            setStatus("Carregando suas fotos…");
+            var photos = await Promise.all(files.map(readPhoto));
+            if (id !== state.importId) return;
+            photos.forEach(function (photo, i) { next[slots[i]] = photo; });
+            state.photos = next;
+            var missing = 4 - filledCount();
+            if (!missing) {
               setStatus("As 4 fotos estão na tirinha. Escolha o modelo, escreva o recado e baixe o PNG.");
-            } else if (ok > 0) {
-              var missing = 4 - filledCount();
+            } else {
               setStatus(missing === 1 ? "Falta uma foto para completar a tirinha" : "Faltam " + missing + " fotos para completar a tirinha");
             }
-            if (bad > 0) {
-              setStatus("Não foi possível abrir todas as fotos. Tente usar JPG ou PNG.", true);
+          } catch (error) {
+            if (id === state.importId) setStatus("Não foi possível abrir todas as fotos. Tente usar JPG ou PNG.", true);
+          } finally {
+            if (id === state.importId) {
+              state.importing = false;
+              refreshAll();
+              updateMainBtn();
             }
-            refreshAll(); updateMainBtn();
           }
         });
 
