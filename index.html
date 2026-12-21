@@ -95,7 +95,12 @@
         display: flex; align-items: baseline; gap: 8px;
       }
       .panel h2 .step { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-      .panel h2.subhead {
+      .jump { display: none; }
+      #hStyle, #hPreview { scroll-margin-top: 20px; }
+      @media (max-width: 880px) {
+        .jump { display: inline-block; color: var(--ink); padding: 12px 0; text-underline-offset: 4px; }
+      }
+      .panel h3 {
         font-size: 0.8125rem; font-weight: 500; color: var(--ink-soft);
         margin: 24px 0 8px;
       }
@@ -121,7 +126,7 @@
       .stage-empty {
         position: absolute; inset: 0; z-index: 2;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 8px; text-align: center; padding: 24px; color: #b8aea0;
+        gap: 8px; text-align: center; padding: 16px; color: #b8aea0;
       }
       .stage.live .stage-empty { display: none; }
       .stage-empty .big { font-family: "DM Serif Display", Georgia, serif; font-size: 1.375rem; color: #f2ede3; }
@@ -131,16 +136,16 @@
         position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
         z-index: 4; display: none; align-items: center; gap: 8px;
         background: rgba(16, 14, 12, 0.82); color: #f2ede3; font-weight: 500;
-        padding: 8px 16px; border-radius: 999px; font-size: 0.9375rem; white-space: nowrap;
+        padding: 8px 16px; border-radius: 999px; font-size: 0.9375rem; width: max-content; max-width: 92%;
       }
       .stage.live .pose-pill { display: inline-flex; }
       .pose-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #e5484d; flex: 0 0 auto; }
 
       .countdown {
-        position: absolute; inset: 0; z-index: 5; display: none;
+        position: absolute; inset: 0 0 48px; z-index: 5; display: none;
         place-items: center; pointer-events: none;
         font-family: "DM Serif Display", Georgia, serif;
-        font-size: clamp(6rem, 22vw, 10rem); color: #fff;
+        font-size: clamp(4rem, 18vw, 9rem); color: #fff;
         text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
       }
       .countdown.show { display: grid; }
@@ -154,16 +159,13 @@
       .flash.go { animation: flash 0.34s ease-out; }
       @keyframes flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
 
-      .progress-dots { display: flex; gap: 8px; justify-content: center; margin: 16px 0 0; }
-      .progress-dots i {
-        width: 8px; height: 8px; border-radius: 50%;
-        border: 1.5px solid var(--line-strong); background: transparent;
-        transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
-      }
-      .progress-dots i.done { background: var(--ink); border-color: var(--ink); }
-      .progress-dots i.next { border-color: var(--accent); }
-
       .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+      @media (min-width: 620px) {
+        .capture { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 1fr); gap: 12px; align-items: center; }
+        .thumbs { grid-template-columns: 1fr; margin: 0; justify-items: center; }
+        /* Four 4:3 thumbnails share the height of the viewfinder, including three gaps. */
+        .thumbs .thumb { width: calc(100% - 8px); }
+      }
       .thumb {
         position: relative; border-radius: 8px; overflow: hidden; padding: 0;
         border: 1.5px dashed var(--line-strong); background: var(--card-2);
@@ -204,10 +206,12 @@
       .btn-ink:hover:not(:disabled) { opacity: 0.88; }
       .btn-ghost { background: var(--card-2); color: var(--ink); border-color: var(--line); }
       .btn-ghost:hover:not(:disabled) { border-color: var(--line-strong); }
+      #uploadBtn, #printSheetBtn { flex: 1 1 200px; }
       .btn-big { flex: 1 1 220px; font-size: 1rem; padding: 14px 20px; }
       .btn svg, button svg { flex: 0 0 auto; }
 
       .status { margin: 16px 0 0; min-height: 20px; color: var(--ink-soft); font-size: 0.875rem; line-height: 1.5; }
+      .status:empty { margin: 0; min-height: 0; }
       .status.error { color: var(--danger); font-weight: 500; }
       .hint { margin: 8px 0 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
 
@@ -261,21 +265,24 @@
         padding: 24px 16px; display: flex; justify-content: center;
       }
       #stripCanvas {
-        width: min(100%, 292px); height: auto; display: block;
-        border-radius: 4px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-        background: #fff;
+        display: block; width: auto; height: auto; max-width: 100%;
+        max-height: clamp(360px, 52vh, 700px);
+        border-radius: 4px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
       }
-      #stripCanvas.grade { width: min(100%, 420px); }
-      .download-note { margin: 16px 0 0; color: var(--ink-soft); font-size: 0.875rem; line-height: 1.55; }
-      .download-note + .download-note { margin-top: 8px; color: var(--muted); font-size: 0.8125rem; }
-
+      .download-note { margin: 12px 0 0; color: var(--ink-soft); font-size: 0.875rem; line-height: 1.5; }
+      @media (max-width: 880px), (max-height: 720px) {
+        .preview-col { position: static; }
+      }
+      @media (max-width: 880px) {
+        #stripCanvas { max-height: 62svh; }
+      }
       footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 0.8125rem; line-height: 1.55; }
       footer .credit { display: block; margin-top: 4px; font-size: 0.75rem; }
       footer a { color: inherit; text-underline-offset: 2px; }
 
       @media print {
         body { background: #fff; }
-        header.hero, .controls-col, footer, .panel h2, .btn-row, .download-note { display: none !important; }
+        header.hero, .jump, .controls-col, footer, .panel h2, .btn-row, .download-note { display: none !important; }
         .layout { display: block; }
         .panel { border: 0; box-shadow: none; padding: 0; }
         .preview-stage { border: 0; background: #fff; padding: 0; }
@@ -287,43 +294,34 @@
     <div class="wrap">
       <header class="hero">
         <h1>Quatro poses, uma tirinha pra guardar</h1>
-        <p>
-          Ligue a câmera, siga as quatro poses e monte a tirinha de Natal do seu jeito:
-          modelo, filtro e recado. No fim, baixe em PNG para compartilhar ou imprimir.
-        </p>
+        <p>Monte sua tirinha de Natal com a câmera ou com fotos da galeria</p>
       </header>
 
       <div class="layout">
         <div class="controls-col">
           <!-- STEP 1: camera -->
-          <section class="panel" aria-labelledby="h-camera">
-            <h2 id="h-camera"><span class="step">1</span> Tire as 4 fotos</h2>
+          <section class="panel" aria-labelledby="hCamera">
+            <h2 id="hCamera"><span class="step">1</span> Tire as quatro fotos</h2>
 
-            <div class="stage" id="stage">
-              <video id="video" playsinline muted autoplay></video>
-              <div class="stage-empty" id="stageEmpty">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5"/>
-                  <circle cx="12" cy="14" r="3.6" stroke="currentColor" stroke-width="1.5"/>
-                </svg>
-                <div class="big">A câmera está desligada</div>
-                <p>Ao ligar, a cabine tira 4 fotos seguidas, com contagem e uma dica de pose para cada uma. Sem câmera, envie fotos da galeria.</p>
+            <div class="capture">
+              <div class="stage" id="stage">
+                <video id="video" playsinline muted autoplay></video>
+                <div class="stage-empty" id="stageEmpty">
+                  <div class="big">A cabine está pronta</div>
+                  <p>Cada pose tem uma dica e uma contagem regressiva</p>
+                </div>
+                <div class="frame-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <div class="pose-pill" id="posePill"><span class="dot"></span><span id="poseText">Prepare-se…</span></div>
+                <div class="countdown" id="countdown" aria-hidden="true">3</div>
+                <div class="flash" id="flash" aria-hidden="true"></div>
               </div>
-              <div class="frame-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-              <div class="pose-pill" id="posePill"><span class="dot"></span><span id="poseText">Prepare-se…</span></div>
-              <div class="countdown" id="countdown" aria-hidden="true">3</div>
-              <div class="flash" id="flash" aria-hidden="true"></div>
-            </div>
 
-            <div class="progress-dots" id="progressDots" aria-hidden="true">
-              <i></i><i></i><i></i><i></i>
+              <div class="thumbs" id="thumbs"></div>
             </div>
-
-            <div class="thumbs" id="thumbs"></div>
 
             <div class="btn-row">
               <button type="button" class="btn-primary btn-big" id="mainBtn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5"/>
                   <circle cx="12" cy="14" r="3.4" stroke="currentColor" stroke-width="1.5"/>
                 </svg>
@@ -331,10 +329,11 @@
               </button>
               <button type="button" class="btn-ghost" id="uploadBtn">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M12 16V4m0 0 4 4m-4-4L8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                  <circle cx="8" cy="9" r="1.5" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="m3 17 5-4 3 2 5-5 5 5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
                 </svg>
-                Enviar fotos
+                <span id="uploadLabel">Escolher da galeria</span>
               </button>
               <input type="file" id="fileInput" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1" />
             </div>
@@ -350,30 +349,31 @@
           </section>
 
           <!-- STEP 2: style -->
-          <section class="panel" aria-labelledby="h-style">
-            <h2 id="h-style"><span class="step">2</span> Escolha o modelo</h2>
+          <section class="panel" aria-labelledby="hStyle">
+            <h2 id="hStyle" tabindex="-1"><span class="step">2</span> Personalize sua tirinha</h2>
             <div class="swatches" id="swatches" role="group" aria-label="Modelo da tirinha"></div>
 
-            <h2 class="subhead">Formato</h2>
+            <h3>Formato</h3>
             <div class="pills" id="layoutPills" role="group" aria-label="Formato">
               <button type="button" class="pill" data-layout="tirinha" aria-pressed="true">Tirinha vertical</button>
               <button type="button" class="pill" data-layout="grade" aria-pressed="false">Grade 2 × 2</button>
             </div>
 
-            <h2 class="subhead">Filtro das fotos</h2>
+            <h3>Filtro das fotos</h3>
             <div class="pills" id="filterPills" role="group" aria-label="Filtro das fotos"></div>
 
-            <h2 class="subhead">Enfeites</h2>
+            <h3>Enfeites</h3>
             <div class="pills" role="group" aria-label="Enfeites">
               <button type="button" class="pill" id="toggleLights" aria-pressed="true">Luzinhas</button>
               <button type="button" class="pill" id="toggleSnow" aria-pressed="true">Neve</button>
               <button type="button" class="pill" id="toggleHolly" aria-pressed="true">Azevinho</button>
             </div>
+            <a class="jump" href="#hPreview">Ver prévia</a>
           </section>
 
           <!-- STEP 3: words -->
-          <section class="panel" aria-labelledby="h-words">
-            <h2 id="h-words"><span class="step">3</span> Escreva seu recado</h2>
+          <section class="panel" aria-labelledby="hWords">
+            <h2 id="hWords"><span class="step">3</span> Escreva seu recado</h2>
             <div class="field">
               <label for="titleInput">Título</label>
               <input type="text" id="titleInput" maxlength="34" value="Feliz Natal!" autocomplete="off" />
@@ -387,36 +387,33 @@
 
         <!-- Preview + download -->
         <div class="preview-col">
-          <section class="panel" aria-labelledby="h-preview">
-            <h2 id="h-preview"><span class="step">4</span> Sua tirinha</h2>
+          <section class="panel" aria-labelledby="hPreview">
+            <h2 id="hPreview" tabindex="-1"><span class="step">4</span> Sua tirinha</h2>
             <div class="preview-stage">
               <canvas id="stripCanvas" width="880" height="2820" aria-label="Prévia da tirinha de Natal"></canvas>
             </div>
             <div class="btn-row">
               <button type="button" class="btn-ink btn-big" id="downloadBtn" disabled>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M12 4v12m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                   <path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>
                 Baixar PNG
               </button>
             </div>
-            <div class="btn-row" style="margin-top:8px">
-              <button type="button" class="btn-ghost" id="printSheetBtn" disabled style="flex:1 1 220px">
-                Folha 10 × 15 p/ imprimir (2 tirinhas)
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" id="printSheetBtn" disabled aria-describedby="downloadNote">
+                Baixar folha 10 × 15
               </button>
             </div>
-            <p class="download-note" id="downloadNote">
-              Complete as 4 fotos para liberar o download. A folha 10 × 15 traz duas tirinhas lado a lado,
-              prontas para recortar depois de imprimir em papel fotográfico.
-            </p>
-            <p class="download-note">As fotos ficam nesta aba do navegador e não são enviadas para nenhum servidor.</p>
+            <p class="download-note" id="downloadNote" role="status"></p>
+            <a class="jump" href="#hStyle">Voltar à personalização</a>
           </section>
         </div>
       </div>
 
       <footer>
-        Natal de 2026 · Chame quem você ama, faça as poses e guarde a tirinha
+        Suas fotos ficam nesta aba. Baixe o PNG antes de fechar a página.
         <span class="credit">Visual revisado com <a href="https://github.com/heydamir/unslop">unslop</a>, de Damir Sokolovsky (CC BY 4.0)</span>
       </footer>
     </div>
@@ -427,10 +424,10 @@
 
         /* ---------- state ---------- */
         var POSES = [
-          "Foto 1 de 4: sorria",
-          "Foto 2 de 4: faça uma careta",
-          "Foto 3 de 4: mande um beijo",
-          "Foto 4 de 4: pose de Natal"
+          "Foto 1 de 4 — sorria",
+          "Foto 2 de 4 — faça uma careta",
+          "Foto 3 de 4 — mande um beijo",
+          "Foto 4 de 4 — pose de Natal"
         ];
 
         var TEMPLATES = [
@@ -457,7 +454,11 @@
           snow: true,
           holly: true,
           stream: null,
+          cameraRequest: 0,
+          opening: false,
           facing: "user",
+          importing: false,
+          importId: 0,
           capturing: false,
           cancelToken: 0
         };
@@ -476,9 +477,10 @@
         var stopBtn = document.getElementById("stopBtn");
         var clearBtn = document.getElementById("clearBtn");
         var cancelBtn = document.getElementById("cancelBtn");
+        var uploadLabel = document.getElementById("uploadLabel");
         var fileInput = document.getElementById("fileInput");
         var thumbsBox = document.getElementById("thumbs");
-        var dotsBox = document.getElementById("progressDots");
+        var downloadNote = document.getElementById("downloadNote");
         var retakeHint = document.getElementById("retakeHint");
         var stripCanvas = document.getElementById("stripCanvas");
         var downloadBtn = document.getElementById("downloadBtn");
@@ -492,6 +494,12 @@
         }
         function filledCount() {
           return state.photos.filter(Boolean).length;
+        }
+
+        function emptySlots() {
+          var slots = [];
+          state.photos.forEach(function (photo, i) { if (!photo) slots.push(i); });
+          return slots;
         }
 
         /* ---------- thumbnails ---------- */
@@ -509,16 +517,16 @@
             num.textContent = String(idx + 1);
             var redo = document.createElement("span");
             redo.className = "redo";
-            redo.textContent = "Refazer esta";
+            redo.textContent = "Refazer";
             b.appendChild(c); b.appendChild(num); b.appendChild(redo);
             b.addEventListener("click", function () {
               if (state.capturing) return;
               if (state.photos[idx] && state.stream) {
                 captureSequence([idx]);
               } else if (!state.photos[idx]) {
-                setStatus("Ligue a câmera ou envie fotos para preencher o espaço " + (idx + 1) + ".");
+                setStatus("Ligue a câmera ou escolha fotos para preencher o espaço " + (idx + 1) + ".");
               } else {
-                setStatus("Ligue a câmera para refazer esta foto, ou envie outra da galeria.");
+                setStatus("Ligue a câmera para refazer esta foto.");
               }
             });
             thumbsBox.appendChild(b);
@@ -532,22 +540,25 @@
             th.btn.classList.toggle("filled", !!p);
             th.btn.classList.toggle("retakable", !!p && !!state.stream && !state.capturing);
             th.btn.setAttribute("aria-label", p ? "Foto " + (i + 1) + (state.stream ? " — toque para refazer" : "") : "Foto " + (i + 1) + " (vazia)");
+            var ctx = th.canvas.getContext("2d");
+            ctx.clearRect(0, 0, th.canvas.width, th.canvas.height);
             if (p) {
-              var ctx = th.canvas.getContext("2d");
               ctx.filter = state.filter.css;
               ctx.drawImage(p, 0, 0, 200, 150);
               ctx.filter = "none";
               if (state.filter.tint) { ctx.fillStyle = state.filter.tint; ctx.fillRect(0, 0, 200, 150); }
             }
           });
-          var dots = dotsBox.children;
-          var nextIdx = state.photos.indexOf(null);
-          for (var i = 0; i < 4; i++) {
-            dots[i].className = state.photos[i] ? "done" : (i === nextIdx ? "next" : "");
-          }
-          var done = filledCount() === 4;
-          downloadBtn.disabled = !done;
-          printSheetBtn.disabled = !done || state.layout !== "tirinha";
+          var remaining = 4 - filledCount();
+          var isStrip = state.layout === "tirinha";
+          uploadLabel.textContent = remaining ? "Escolher da galeria" : "Substituir as 4 fotos";
+          downloadBtn.disabled = remaining > 0;
+          printSheetBtn.disabled = remaining > 0 || !isStrip;
+          var note = "";
+          if (remaining === 1) note = "Falta uma foto para baixar. ";
+          if (remaining > 1) note = "Faltam " + remaining + " fotos para baixar. ";
+          note += isStrip ? "A folha 10 × 15 reúne duas tirinhas para recortar." : "Para baixar a folha 10 × 15, escolha Tirinha vertical.";
+          if (downloadNote.textContent !== note) downloadNote.textContent = note;
           retakeHint.hidden = !(filledCount() > 0 && state.stream);
         }
 
@@ -714,17 +725,36 @@
           ctx.restore();
         }
 
-        function fitFont(ctx, text, maxW, startPx, family) {
+        function fitFont(ctx, text, maxW, startPx, family, weight, spacing) {
           var px = startPx;
-          ctx.font = px + "px " + family;
-          while (ctx.measureText(text).width > maxW && px > 30) {
-            px -= 4;
-            ctx.font = px + "px " + family;
+          ctx.font = weight + " " + px + "px " + family;
+          if ("letterSpacing" in ctx) {
+            ctx.letterSpacing = spacing + "px";
+            while (spacing > 0 && ctx.measureText(text).width > maxW) {
+              spacing--;
+              ctx.letterSpacing = spacing + "px";
+            }
           }
-          return px;
+          while (px > 12 && ctx.measureText(text).width > maxW) {
+            px--;
+            ctx.font = weight + " " + px + "px " + family;
+          }
+        }
+
+        var pendingRender = null;
+        function scheduleRender() {
+          if (pendingRender !== null) return;
+          pendingRender = requestAnimationFrame(function () {
+            pendingRender = null;
+            renderStrip();
+          });
         }
 
         function renderStrip() {
+          if (pendingRender !== null) {
+            cancelAnimationFrame(pendingRender);
+            pendingRender = null;
+          }
           var tpl = state.template;
           var isStrip = state.layout === "tirinha";
           var W, H, pad, gap, pw, ph, headerH, footerH;
@@ -739,7 +769,6 @@
           }
           stripCanvas.width = W;
           stripCanvas.height = Math.round(H);
-          stripCanvas.classList.toggle("grade", !isStrip);
 
           var ctx = stripCanvas.getContext("2d");
           var bg = ctx.createLinearGradient(0, 0, 0, H);
@@ -797,18 +826,22 @@
           ctx.fillStyle = tpl.ink;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          fitFont(ctx, title, W - 240, isStrip ? 118 : 128, "'Great Vibes', cursive");
-          ctx.fillText(title, cx, footerTop + 152);
-          if (subtitle) {
-            ctx.fillStyle = tpl.soft;
-            var sub = subtitle.toUpperCase();
-            fitFont(ctx, sub, W - 220, 40, "'DM Sans', sans-serif");
-            ctx.font = "600 " + ctx.font;
-            try { ctx.letterSpacing = "6px"; } catch (e) { /* older browser */ }
-            ctx.fillText(sub, cx, footerTop + 240);
-            try { ctx.letterSpacing = "0px"; } catch (e) { /* ignore */ }
-          }
+          var titleWidth = W - 240;
+          fitFont(ctx, title, titleWidth, isStrip ? 118 : 128, "'Great Vibes', cursive", 400, 0);
+          ctx.fillText(title, cx, footerTop + 152, titleWidth);
           ctx.restore();
+
+          if (subtitle) {
+            var sub = subtitle.toUpperCase();
+            ctx.save();
+            ctx.fillStyle = tpl.soft;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            var subWidth = W - 220;
+            fitFont(ctx, sub, subWidth, 40, "'DM Sans', sans-serif", 600, 6);
+            ctx.fillText(sub, cx, footerTop + 240, subWidth);
+            ctx.restore();
+          }
 
           if (state.holly) {
             drawHolly(ctx, 74, H - 96, 0.95, false);
@@ -883,8 +916,8 @@
           });
         });
 
-        titleInput.addEventListener("input", renderStrip);
-        subtitleInput.addEventListener("input", renderStrip);
+        titleInput.addEventListener("input", scheduleRender);
+        subtitleInput.addEventListener("input", scheduleRender);
 
         /* ---------- sound (soft beeps + shutter) ---------- */
         var audioCtx = null;
@@ -908,16 +941,24 @@
             mainBtnLabel.textContent = "Fotografando…";
             mainBtn.disabled = true;
           } else if (state.stream) {
-            mainBtnLabel.textContent = filledCount() === 4 ? "Refazer as 4 fotos" : "Tirar as 4 fotos";
+            var remaining = 4 - filledCount();
+            if (remaining === 0) mainBtnLabel.textContent = "Refazer as 4 fotos";
+            else if (remaining === 1) mainBtnLabel.textContent = "Tirar a última foto";
+            else if (remaining === 4) mainBtnLabel.textContent = "Tirar as 4 fotos";
+            else mainBtnLabel.textContent = "Tirar as " + remaining + " fotos restantes";
             mainBtn.disabled = false;
           } else {
             mainBtnLabel.textContent = "Ligar a câmera";
             mainBtn.disabled = false;
           }
-          cameraTools.hidden = !state.stream && filledCount() === 0;
+          if (state.importing || state.opening) mainBtn.disabled = true;
+          uploadBtn.disabled = state.capturing;
+          cameraTools.hidden = !state.stream && !state.opening && !state.importing && filledCount() === 0;
           flipBtn.hidden = !state.stream;
-          stopBtn.hidden = !state.stream;
-          clearBtn.hidden = filledCount() === 0;
+          flipBtn.disabled = state.opening || state.capturing;
+          stopBtn.hidden = !state.stream && !state.opening;
+          clearBtn.disabled = state.capturing;
+          clearBtn.hidden = !state.importing && filledCount() === 0;
           cancelBtn.hidden = !state.capturing;
         }
 
@@ -930,32 +971,56 @@
           stage.classList.remove("live");
         }
 
-        function startCamera() {
+        function startCamera(requestedFacing) {
+          if (state.opening || state.capturing) return;
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            setStatus("Este navegador não liberou a câmera aqui dentro. Sem problema: envie 4 fotos da galeria no botão ao lado.", true);
+            setStatus("Este navegador não liberou a câmera aqui dentro. Sem problema: escolha 4 fotos da galeria.", true);
             return Promise.resolve(false);
           }
+          var request = ++state.cameraRequest;
+          state.opening = true;
+          updateMainBtn();
           setStatus("Pedindo permissão da câmera…");
           return navigator.mediaDevices.getUserMedia({
-            video: { facingMode: state.facing, width: { ideal: 1280 }, height: { ideal: 960 } },
+            video: { facingMode: requestedFacing, width: { ideal: 1280 }, height: { ideal: 960 } },
             audio: false
           }).then(function (stream) {
+            var track = stream.getVideoTracks()[0];
+            if (request !== state.cameraRequest || !track || track.readyState !== "live") {
+              stream.getTracks().forEach(function (item) { item.stop(); });
+              if (request !== state.cameraRequest) return false;
+              throw new Error("Câmera indisponível");
+            }
+            var settings = track.getSettings ? track.getSettings() : {};
             stopStream();
+            state.opening = false;
+            state.facing = settings.facingMode || requestedFacing;
             state.stream = stream;
+            track.addEventListener("ended", function () {
+              if (state.stream !== stream) return;
+              state.cancelToken++;
+              stopStream();
+              finishCapture();
+              setStatus("A câmera foi desconectada. Ligue novamente ou escolha fotos da galeria.", true);
+            });
             video.srcObject = stream;
             video.classList.toggle("mirror", state.facing === "user");
             stage.classList.add("live");
-            poseText.textContent = "Prepare-se — quando quiser, toque em “Tirar as 4 fotos”.";
-            setStatus("Câmera ligada. Enquadre todo mundo e toque em “Tirar as 4 fotos”.");
+            poseText.textContent = "Enquadre todo mundo";
+            setStatus("Confira o enquadramento antes de fotografar");
             refreshAll(); updateMainBtn();
             return true;
           }).catch(function (err) {
-            var msg = "Não consegui ligar a câmera. Você pode enviar 4 fotos da galeria no botão ao lado.";
+            if (request !== state.cameraRequest) return false;
+            state.opening = false;
+            if (state.stream && !state.stream.active) stopStream();
+            var msg = "Não consegui ligar a câmera. Escolha fotos da galeria.";
             if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
-              msg = "A permissão da câmera foi negada. Libere o acesso nas configurações do navegador — ou envie 4 fotos da galeria no botão ao lado.";
+              msg = "A permissão da câmera foi negada. Libere o acesso nas configurações do navegador — ou escolha 4 fotos da galeria.";
             } else if (err && err.name === "NotFoundError") {
-              msg = "Nenhuma câmera foi encontrada neste aparelho. Envie 4 fotos da galeria no botão ao lado.";
+              msg = "Nenhuma câmera foi encontrada neste aparelho. Escolha 4 fotos da galeria.";
             }
+            if (state.stream) msg = "Não foi possível trocar a câmera. A anterior continua ligada.";
             setStatus(msg, true);
             updateMainBtn();
             return false;
@@ -983,7 +1048,7 @@
         function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
         function captureSequence(indices) {
-          if (!state.stream || state.capturing) return;
+          if (!state.stream || state.capturing || state.importing || state.opening) return;
           var token = ++state.cancelToken;
           state.capturing = true;
           updateMainBtn(); refreshThumbs();
@@ -1016,12 +1081,11 @@
                 flashEl.classList.add("go");
                 beep(1320, 0.09, 0.07);
                 var frame = captureFrame();
-                if (frame) {
-                  state.photos[idx] = frame;
-                  refreshAll();
-                }
+                if (!frame) throw new Error("Quadro indisponível");
+                state.photos[idx] = frame;
+                refreshAll();
                 if (step < indices.length - 1) {
-                  poseText.textContent = "Boa. Próxima pose…";
+                  poseText.textContent = "Próxima pose…";
                   return sleep(650);
                 }
               });
@@ -1029,60 +1093,75 @@
           });
 
           chain.then(function () {
-            state.capturing = false;
-            countdownEl.classList.remove("show");
-            if (token === state.cancelToken) {
-              if (filledCount() === 4) {
-                poseText.textContent = "Pronto. Sua tirinha está montada";
-                setStatus("As 4 fotos estão prontas. Escolha o modelo, escreva o recado e baixe o PNG aqui do lado.");
-              } else {
-                poseText.textContent = "Prepare-se…";
-              }
+            if (token !== state.cancelToken) return;
+            finishCapture({ keepFlash: true });
+            if (filledCount() === 4) {
+              poseText.textContent = "Quatro fotos prontas";
+              setStatus("As 4 fotos estão prontas. Escolha o modelo, escreva o recado e baixe o PNG.");
+            } else {
+              poseText.textContent = "Prepare-se…";
             }
-            refreshAll(); updateMainBtn();
+          }).catch(function () {
+            if (token !== state.cancelToken) return;
+            finishCapture();
+            poseText.textContent = "Contagem interrompida";
+            setStatus("Não foi possível fotografar. Confira a câmera e tente novamente.", true);
           });
+        }
+
+        flashEl.addEventListener("animationend", function () {
+          flashEl.classList.remove("go");
+        });
+
+        function finishCapture({ keepFlash = false } = {}) {
+          state.capturing = false;
+          countdownEl.classList.remove("show");
+          if (!keepFlash) flashEl.classList.remove("go");
+          refreshAll();
+          updateMainBtn();
         }
 
         mainBtn.addEventListener("click", function () {
           if (state.capturing) return;
           if (!state.stream) {
-            startCamera();
+            startCamera(state.facing);
           } else {
-            captureSequence([0, 1, 2, 3]);
+            var empty = emptySlots();
+            captureSequence(empty.length ? empty : [0, 1, 2, 3]);
           }
         });
 
         flipBtn.addEventListener("click", function () {
           if (state.capturing) return;
-          state.facing = state.facing === "user" ? "environment" : "user";
-          startCamera();
+          startCamera(state.facing === "user" ? "environment" : "user");
         });
 
         stopBtn.addEventListener("click", function () {
+          state.cameraRequest++;
+          state.opening = false;
           state.cancelToken++;
-          state.capturing = false;
           stopStream();
+          finishCapture();
           setStatus(filledCount() === 4
             ? "Câmera desligada. Sua tirinha continua pronta para baixar."
             : "Câmera desligada. Ligue de novo quando quiser continuar.");
-          refreshAll(); updateMainBtn();
         });
 
         clearBtn.addEventListener("click", function () {
           if (state.capturing) return;
+          state.importId++;
+          state.importing = false;
           state.photos = [null, null, null, null];
           setStatus("Fotos apagadas. Comece de novo quando quiser.");
-          if (state.stream) poseText.textContent = "Prepare-se — quando quiser, toque em “Tirar as 4 fotos”.";
+          if (state.stream) poseText.textContent = "Enquadre todo mundo";
           refreshAll(); updateMainBtn();
         });
 
         cancelBtn.addEventListener("click", function () {
           state.cancelToken++;
-          state.capturing = false;
-          countdownEl.classList.remove("show");
-          poseText.textContent = "Contagem parada. Quando quiser, tente de novo.";
+          finishCapture();
+          poseText.textContent = "Contagem interrompida";
           setStatus("Contagem interrompida — as fotos já tiradas foram mantidas.");
-          refreshAll(); updateMainBtn();
         });
 
         /* ---------- upload fallback ---------- */
@@ -1099,49 +1178,64 @@
           return c;
         }
 
-        document.getElementById("uploadBtn").addEventListener("click", function () {
+        var uploadBtn = document.getElementById("uploadBtn");
+        uploadBtn.addEventListener("click", function () {
           fileInput.click();
         });
 
-        fileInput.addEventListener("change", function () {
-          var files = Array.prototype.slice.call(fileInput.files || []);
+        async function readPhoto(file) {
+          var url = URL.createObjectURL(file);
+          try {
+            var image = new Image();
+            image.src = url;
+            await image.decode();
+            return imageToPhotoCanvas(image);
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        }
+
+        fileInput.addEventListener("change", async function () {
+          var files = Array.from(fileInput.files);
           fileInput.value = "";
-          if (!files.length) return;
-          if (filledCount() === 4) state.photos = [null, null, null, null];
-          var emptySlots = [];
-          state.photos.forEach(function (p, i) { if (!p) emptySlots.push(i); });
-          var toLoad = files.slice(0, emptySlots.length);
-          var loaded = 0, failed = 0;
-          setStatus("Carregando suas fotos…");
+          if (!files.length || state.capturing) return;
 
-          toLoad.forEach(function (file, k) {
-            var url = URL.createObjectURL(file);
-            var img = new Image();
-            img.onload = function () {
-              state.photos[emptySlots[k]] = imageToPhotoCanvas(img);
-              URL.revokeObjectURL(url);
-              loaded++;
-              refreshAll(); updateMainBtn();
-              if (loaded + failed === toLoad.length) finishUpload(loaded, failed);
-            };
-            img.onerror = function () {
-              URL.revokeObjectURL(url);
-              failed++;
-              if (loaded + failed === toLoad.length) finishUpload(loaded, failed);
-            };
-            img.src = url;
-          });
-
-          function finishUpload(ok, bad) {
-            if (filledCount() === 4) {
+          var id = ++state.importId;
+          var next = state.photos.slice();
+          var slots = emptySlots();
+          state.importing = true;
+          updateMainBtn();
+          try {
+            if (!slots.length) {
+              if (files.length !== 4) {
+                setStatus("Para substituir a montagem, escolha quatro fotos juntas.", true);
+                return;
+              }
+              slots = [0, 1, 2, 3];
+            }
+            if (files.length > slots.length) {
+              setStatus("Escolha apenas as fotos que faltam para completar a tirinha.", true);
+              return;
+            }
+            setStatus("Carregando suas fotos…");
+            var photos = await Promise.all(files.map(readPhoto));
+            if (id !== state.importId) return;
+            photos.forEach(function (photo, i) { next[slots[i]] = photo; });
+            state.photos = next;
+            var missing = 4 - filledCount();
+            if (!missing) {
               setStatus("As 4 fotos estão na tirinha. Escolha o modelo, escreva o recado e baixe o PNG.");
-            } else if (ok > 0) {
-              setStatus("Foto(s) adicionada(s). Faltam " + (4 - filledCount()) + " para completar a tirinha — envie mais ou ligue a câmera.");
+            } else {
+              setStatus(missing === 1 ? "Falta uma foto para completar a tirinha" : "Faltam " + missing + " fotos para completar a tirinha");
             }
-            if (bad > 0) {
-              setStatus(bad + " arquivo(s) não puderam ser lidos (formato não suportado). Tente JPG ou PNG.", true);
+          } catch (error) {
+            if (id === state.importId) setStatus("Não foi possível abrir todas as fotos. Tente usar JPG ou PNG.", true);
+          } finally {
+            if (id === state.importId) {
+              state.importing = false;
+              refreshAll();
+              updateMainBtn();
             }
-            refreshAll(); updateMainBtn();
           }
         });
 
@@ -1213,7 +1307,6 @@
         /* ---------- init ---------- */
         refreshAll();
         updateMainBtn();
-        setStatus("Toque em “Ligar a câmera” para começar — ou envie 4 fotos da galeria.");
         if (document.fonts && document.fonts.ready) {
           document.fonts.ready.then(function () { renderStrip(); });
           if (document.fonts.load) {
