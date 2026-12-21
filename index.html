@@ -909,7 +909,11 @@
             mainBtnLabel.textContent = "Fotografando…";
             mainBtn.disabled = true;
           } else if (state.stream) {
-            mainBtnLabel.textContent = filledCount() === 4 ? "Refazer as 4 fotos" : "Tirar as 4 fotos";
+            var remaining = 4 - filledCount();
+            if (remaining === 0) mainBtnLabel.textContent = "Refazer as 4 fotos";
+            else if (remaining === 1) mainBtnLabel.textContent = "Tirar a última foto";
+            else if (remaining === 4) mainBtnLabel.textContent = "Tirar as 4 fotos";
+            else mainBtnLabel.textContent = "Tirar as " + remaining + " fotos restantes";
             mainBtn.disabled = false;
           } else {
             mainBtnLabel.textContent = "Ligar a câmera";
@@ -949,7 +953,7 @@
             video.classList.toggle("mirror", state.facing === "user");
             stage.classList.add("live");
             poseText.textContent = "Enquadre todo mundo";
-            setStatus("Quando estiver pronto, toque em “Tirar as 4 fotos”");
+            setStatus("Confira o enquadramento antes de fotografar");
             refreshAll(); updateMainBtn();
             return true;
           }).catch(function (err) {
@@ -1061,7 +1065,9 @@
           if (!state.stream) {
             startCamera();
           } else {
-            captureSequence([0, 1, 2, 3]);
+            var empty = [];
+            state.photos.forEach(function (photo, i) { if (!photo) empty.push(i); });
+            captureSequence(empty.length ? empty : [0, 1, 2, 3]);
           }
         });
 
