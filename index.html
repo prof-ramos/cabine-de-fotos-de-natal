@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Cabine de Fotos de Natal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Great+Vibes&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9f0e9;
+        --bg-deep: #dce8dc;
+        --card: #fbfdfb;
+        --card-2: #f0f5f0;
+        --ink: #173528;
+        --ink-soft: #4a6355;
+        --line: #c9d8cb;
+        --green: #14532d;
+        --green-bright: #1c7a43;
+        --red: #b4232f;
+        --red-deep: #8f1a26;
+        --gold: #c9962e;
+        --gold-soft: #f3dfae;
+        --stage: #10241b;
+        --shadow: 0 18px 44px rgba(16, 46, 32, 0.16);
+        --radius: 20px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1f16;
+          --bg-deep: #08170f;
+          --card: #122a1e;
+          --card-2: #173625;
+          --ink: #eef6ee;
+          --ink-soft: #a9c2b0;
+          --line: #264636;
+          --green: #2f9e5f;
+          --green-bright: #3cb56d;
+          --red: #e04a55;
+          --red-deep: #c23340;
+          --gold: #e3b959;
+          --gold-soft: #4a3a17;
+          --stage: #06120c;
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Nunito Sans", system-ui, -apple-system, sans-serif;
+        background:
+          radial-gradient(900px 480px at 85% -10%, rgba(201, 150, 46, 0.18), transparent 60%),
+          radial-gradient(800px 520px at -10% 0%, rgba(180, 35, 47, 0.12), transparent 55%),
+          linear-gradient(180deg, var(--bg), var(--bg-deep));
+        color: var(--ink);
+        min-height: 100dvh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+
+      /* Falling snow (decorative) */
+      .snowfall { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+      .snowfall span {
+        position: absolute; top: -4vh; border-radius: 50%;
+        background: #fff; opacity: 0.75;
+        animation: fall linear infinite;
+      }
+      @keyframes fall {
+        0% { transform: translate3d(0, -4vh, 0); }
+        50% { transform: translate3d(2.2vw, 52vh, 0); }
+        100% { transform: translate3d(-1.4vw, 108vh, 0); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .snowfall { display: none; }
+        * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      }
+
+      .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 22px 18px 44px; }
+
+      header.hero { display: flex; align-items: flex-start; gap: 16px; margin: 6px 0 20px; }
+      .holly { flex: 0 0 auto; margin-top: 4px; }
+      h1 {
+        font-family: "DM Serif Display", Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(1.9rem, 5.4vw, 3rem);
+        line-height: 1.05;
+        margin: 0 0 6px;
+        letter-spacing: 0.2px;
+      }
+      h1 .accent { color: var(--red); }
+      .hero p { margin: 0; color: var(--ink-soft); font-size: 1.02rem; max-width: 56ch; line-height: 1.45; }
+      .hero p strong { color: var(--ink); }
+
+      .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr); gap: 22px; align-items: start; }
+      @media (max-width: 880px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px;
+      }
+      .panel + .panel { margin-top: 18px; }
+      .panel h2 {
+        font-size: 0.82rem; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase;
+        margin: 0 0 12px; color: var(--ink-soft);
+        display: flex; align-items: center; gap: 10px;
+      }
+      .panel h2 .step {
+        display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+        background: var(--red); color: #fff; font-size: 0.8rem; letter-spacing: 0;
+      }
+
+      /* ---- Stage ---- */
+      .stage {
+        position: relative; border-radius: 16px; overflow: hidden;
+        background: var(--stage);
+        aspect-ratio: 4 / 3;
+        border: 1px solid var(--line);
+      }
+      .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+      .stage.live video { display: block; }
+      .stage video.mirror { transform: scaleX(-1); }
+      .stage .frame-corners { position: absolute; inset: 12px; pointer-events: none; z-index: 3; }
+      .stage .frame-corners i {
+        position: absolute; width: 30px; height: 30px; border: 3px solid rgba(255, 255, 255, 0.85);
+      }
+      .stage .frame-corners i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 12px; }
+      .stage .frame-corners i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 12px; }
+      .stage .frame-corners i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 12px; }
+      .stage .frame-corners i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 12px; }
+
+      .stage-empty {
+        position: absolute; inset: 0; z-index: 2;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 10px; text-align: center; padding: 24px; color: #dcebe0;
+        background:
+          radial-gradient(420px 240px at 50% 30%, rgba(60, 181, 109, 0.22), transparent 65%),
+          radial-gradient(300px 200px at 80% 85%, rgba(224, 74, 85, 0.16), transparent 60%);
+      }
+      .stage.live .stage-empty { display: none; }
+      .stage-empty .big { font-family: "DM Serif Display", Georgia, serif; font-size: 1.45rem; color: #fff; }
+      .stage-empty p { margin: 0; max-width: 42ch; line-height: 1.45; font-size: 0.95rem; }
+
+      .pose-pill {
+        position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+        z-index: 4; display: none; align-items: center; gap: 8px;
+        background: rgba(8, 24, 16, 0.78); color: #fff; font-weight: 800;
+        padding: 9px 16px; border-radius: 999px; font-size: 0.98rem; white-space: nowrap;
+        backdrop-filter: blur(4px);
+      }
+      .stage.live .pose-pill { display: inline-flex; }
+      .pose-pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); flex: 0 0 auto; }
+
+      .countdown {
+        position: absolute; inset: 0; z-index: 5; display: none;
+        place-items: center; pointer-events: none;
+        font-family: "DM Serif Display", Georgia, serif;
+        font-size: clamp(6rem, 22vw, 10rem); color: #fff;
+        text-shadow: 0 6px 34px rgba(0, 0, 0, 0.55);
+      }
+      .countdown.show { display: grid; }
+      .countdown.pop { animation: pop 0.72s ease-out; }
+      @keyframes pop {
+        0% { transform: scale(1.35); opacity: 0; }
+        25% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(0.94); opacity: 0.92; }
+      }
+      .flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 6; pointer-events: none; }
+      .flash.go { animation: flash 0.34s ease-out; }
+      @keyframes flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+
+      .progress-dots { display: flex; gap: 8px; justify-content: center; margin: 14px 0 4px; }
+      .progress-dots i {
+        width: 11px; height: 11px; border-radius: 50%;
+        border: 2px solid var(--line); background: transparent; transition: background 0.25s, border-color 0.25s;
+      }
+      .progress-dots i.done { background: var(--green-bright); border-color: var(--green-bright); }
+      .progress-dots i.next { border-color: var(--gold); background: var(--gold-soft); }
+
+      .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+      .thumb {
+        position: relative; border-radius: 12px; overflow: hidden; padding: 0;
+        border: 2px dashed var(--line); background: var(--card-2);
+        aspect-ratio: 4 / 3; cursor: default; min-height: 44px;
+      }
+      .thumb canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+      .thumb.filled { border-style: solid; border-color: var(--green-bright); }
+      .thumb.filled canvas { display: block; }
+      .thumb .num {
+        position: absolute; inset: 0; display: grid; place-items: center;
+        font-family: "DM Serif Display", Georgia, serif; font-size: 1.5rem; color: var(--ink-soft);
+      }
+      .thumb.filled .num { display: none; }
+      .thumb .redo {
+        position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+        background: rgba(8, 24, 16, 0.72); color: #fff; font-size: 0.72rem; font-weight: 800;
+        padding: 4px 2px; display: none;
+      }
+      .thumb.filled.retakable { cursor: pointer; }
+      .thumb.filled.retakable:hover .redo, .thumb.filled.retakable:focus-visible .redo { display: block; }
+
+      .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+      button, .btn {
+        font: inherit; font-weight: 800; cursor: pointer;
+        border-radius: 999px; border: 1px solid transparent;
+        padding: 12px 20px; min-height: 48px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+        text-decoration: none; user-select: none; -webkit-tap-highlight-color: transparent;
+      }
+      button:active, .btn:active { transform: scale(0.98); }
+      button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+      button:focus-visible, .btn:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      .btn-primary { background: var(--red); color: #fff; box-shadow: 0 10px 22px rgba(180, 35, 47, 0.32); }
+      .btn-primary:hover:not(:disabled) { background: var(--red-deep); }
+      .btn-green { background: var(--green); color: #fff; }
+      .btn-green:hover:not(:disabled) { background: var(--green-bright); }
+      .btn-ghost { background: var(--card-2); color: var(--ink); border-color: var(--line); }
+      .btn-ghost:hover:not(:disabled) { border-color: var(--ink-soft); }
+      .btn-big { flex: 1 1 220px; font-size: 1.05rem; padding: 15px 22px; }
+      .btn svg { flex: 0 0 auto; }
+
+      .upload-wrap { position: relative; display: inline-flex; }
+      .upload-wrap input[type="file"] {
+        position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+      }
+      .upload-wrap:focus-within .btn { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+      .status { margin: 14px 2px 0; min-height: 1.4em; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.45; }
+      .status.error { color: var(--red); font-weight: 700; }
+      .hint { margin: 8px 2px 0; color: var(--ink-soft); font-size: 0.86rem; line-height: 1.45; }
+
+      /* ---- Controls ---- */
+      .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      @media (max-width: 520px) { .swatches { grid-template-columns: repeat(2, 1fr); } }
+      .swatch {
+        flex-direction: column; gap: 8px; padding: 10px 8px 9px; border-radius: 14px;
+        background: var(--card-2); border: 2px solid var(--line); color: var(--ink);
+        font-size: 0.86rem; min-height: 44px;
+      }
+      .swatch .mini {
+        width: 34px; height: 58px; border-radius: 5px; padding: 5px 5px 12px;
+        display: flex; flex-direction: column; gap: 3px; box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+      }
+      .swatch .mini i { flex: 1; border-radius: 2px; background: rgba(255,255,255,0.92); }
+      .swatch[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); }
+      @media (prefers-color-scheme: dark) {
+        .swatch[aria-pressed="true"] { background: #2c2410; }
+      }
+
+      .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+      .pill {
+        padding: 10px 16px; min-height: 44px; font-size: 0.92rem;
+        background: var(--card-2); border: 2px solid var(--line); color: var(--ink);
+      }
+      .pill[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .pill[aria-pressed="true"] { background: var(--green-bright); border-color: var(--green-bright); color: #07160d; }
+      }
+
+      .field { margin-bottom: 12px; }
+      .field label { display: block; font-weight: 800; font-size: 0.9rem; margin-bottom: 6px; }
+      .field input[type="text"] {
+        width: 100%; font: inherit; font-size: 1rem; color: var(--ink);
+        background: var(--card-2); border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 12px 14px; min-height: 48px;
+      }
+      .field input[type="text"]:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 3px rgba(201, 150, 46, 0.25); }
+
+      /* ---- Preview ---- */
+      .preview-col { position: sticky; top: 16px; }
+      @media (max-width: 880px) { .preview-col { position: static; } }
+      .preview-stage {
+        background:
+          radial-gradient(340px 220px at 50% 0%, rgba(201, 150, 46, 0.16), transparent 65%),
+          var(--card-2);
+        border: 1px solid var(--line); border-radius: 16px;
+        padding: 20px 14px; display: flex; justify-content: center;
+      }
+      #stripCanvas {
+        width: min(100%, 292px); height: auto; display: block;
+        border-radius: 8px; box-shadow: 0 16px 38px rgba(10, 30, 20, 0.35);
+        background: #fff;
+      }
+      #stripCanvas.grade { width: min(100%, 420px); }
+      .download-note { margin: 12px 2px 0; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.5; }
+
+      footer { margin-top: 26px; text-align: center; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.5; }
+
+      @media print {
+        body { background: #fff; }
+        .snowfall, header.hero, .controls-col, footer, .panel h2, .btn-row, .download-note { display: none !important; }
+        .layout { display: block; }
+        .panel { border: 0; box-shadow: none; padding: 0; }
+        .preview-stage { border: 0; background: #fff; padding: 0; }
+        #stripCanvas { width: auto; max-height: 96vh; box-shadow: none; margin: 0 auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="snowfall" id="snowfall" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <header class="hero">
+        <svg class="holly" width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 26 C14 22 8 14 9 4 C18 6 24 13 24 22 Z" fill="#1c7a43"/>
+          <path d="M25 26 C35 22 41 14 40 4 C31 6 25 13 25 22 Z" fill="#14532d"/>
+          <path d="M24 28 C16 30 10 36 10 44 C18 42 23 36 24 29 Z" fill="#2f9e5f"/>
+          <path d="M25 28 C33 30 39 36 39 44 C31 42 26 36 25 29 Z" fill="#1c7a43"/>
+          <circle cx="20" cy="27" r="4.4" fill="#c23340"/>
+          <circle cx="28.5" cy="27" r="4.4" fill="#e04a55"/>
+          <circle cx="24.2" cy="32.5" r="4.4" fill="#b4232f"/>
+          <circle cx="18.6" cy="25.4" r="1.3" fill="#ffd9dc"/>
+          <circle cx="27.1" cy="25.4" r="1.3" fill="#ffd9dc"/>
+        </svg>
+        <div>
+          <h1>Quatro poses, uma tirinha <span class="accent">pra guardar</span>.</h1>
+          <p>
+            Ligue a câmera, siga as poses e monte sua tirinha de Natal do seu jeito —
+            modelo, filtro e recado. Depois é só <strong>baixar em PNG</strong> para compartilhar ou imprimir.
+          </p>
+        </div>
+      </header>
+
+      <div class="layout">
+        <div class="controls-col">
+          <!-- STEP 1: camera -->
+          <section class="panel" aria-labelledby="h-camera">
+            <h2 id="h-camera"><span class="step">1</span> Tire as 4 fotos</h2>
+
+            <div class="stage" id="stage">
+              <video id="video" playsinline muted autoplay></video>
+              <div class="stage-empty" id="stageEmpty">
+                <svg width="52" height="52" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" stroke="#e3b959" stroke-width="1.7"/>
+                  <circle cx="12" cy="14" r="3.6" stroke="#fff" stroke-width="1.7"/>
+                  <circle cx="12" cy="14" r="1.4" fill="#e04a55"/>
+                </svg>
+                <div class="big">A cabine está pronta</div>
+                <p>Ligue a câmera e a cabine tira 4 fotos seguidas, com contagem e dica de pose em cada uma. Sem câmera? Envie fotos da galeria.</p>
+              </div>
+              <div class="frame-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <div class="pose-pill" id="posePill"><span class="dot"></span><span id="poseText">Prepare-se…</span></div>
+              <div class="countdown" id="countdown" aria-hidden="true">3</div>
+              <div class="flash" id="flash" aria-hidden="true"></div>
+            </div>
+
+            <div class="progress-dots" id="progressDots" aria-hidden="true">
+              <i></i><i></i><i></i><i></i>
+            </div>
+
+            <div class="thumbs" id="thumbs"></div>
+
+            <div class="btn-row">
+              <button type="button" class="btn-primary btn-big" id="mainBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.9"/>
+                  <circle cx="12" cy="14" r="3.4" stroke="currentColor" stroke-width="1.9"/>
+                </svg>
+                <span id="mainBtnLabel">Ligar a câmera</span>
+              </button>
+              <button type="button" class="btn-ghost" id="uploadBtn">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V4m0 0 4 4m-4-4L8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Enviar fotos
+              </button>
+              <input type="file" id="fileInput" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1" />
+            </div>
+            <div class="btn-row" id="cameraTools" hidden>
+              <button type="button" class="btn-ghost" id="flipBtn">Virar câmera</button>
+              <button type="button" class="btn-ghost" id="stopBtn">Desligar câmera</button>
+              <button type="button" class="btn-ghost" id="clearBtn">Limpar fotos</button>
+              <button type="button" class="btn-ghost" id="cancelBtn" hidden>Parar contagem</button>
+            </div>
+
+            <p class="status" id="status" role="status" aria-live="polite"></p>
+            <p class="hint" id="retakeHint" hidden>Não gostou de uma foto? Toque nela aqui em cima para refazer só aquela pose.</p>
+          </section>
+
+          <!-- STEP 2: style -->
+          <section class="panel" aria-labelledby="h-style">
+            <h2 id="h-style"><span class="step">2</span> Escolha o modelo</h2>
+            <div class="swatches" id="swatches" role="group" aria-label="Modelo da tirinha"></div>
+
+            <h2 style="margin-top:22px">Formato</h2>
+            <div class="pills" id="layoutPills" role="group" aria-label="Formato">
+              <button type="button" class="pill" data-layout="tirinha" aria-pressed="true">Tirinha vertical</button>
+              <button type="button" class="pill" data-layout="grade" aria-pressed="false">Grade 2 × 2</button>
+            </div>
+
+            <h2 style="margin-top:22px">Filtro das fotos</h2>
+            <div class="pills" id="filterPills" role="group" aria-label="Filtro das fotos"></div>
+
+            <h2 style="margin-top:22px">Enfeites</h2>
+            <div class="pills" role="group" aria-label="Enfeites">
+              <button type="button" class="pill" id="toggleLights" aria-pressed="true">Luzinhas</button>
+              <button type="button" class="pill" id="toggleSnow" aria-pressed="true">Neve</button>
+              <button type="button" class="pill" id="toggleHolly" aria-pressed="true">Azevinho</button>
+            </div>
+          </section>
+
+          <!-- STEP 3: words -->
+          <section class="panel" aria-labelledby="h-words">
+            <h2 id="h-words"><span class="step">3</span> Escreva seu recado</h2>
+            <div class="field">
+              <label for="titleInput">Título</label>
+              <input type="text" id="titleInput" maxlength="34" value="Feliz Natal!" autocomplete="off" />
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label for="subtitleInput">Assinatura</label>
+              <input type="text" id="subtitleInput" maxlength="44" value="Natal de 2026" autocomplete="off" />
+            </div>
+          </section>
+        </div>
+
+        <!-- Preview + download -->
+        <div class="preview-col">
+          <section class="panel" aria-labelledby="h-preview">
+            <h2 id="h-preview"><span class="step">4</span> Sua tirinha</h2>
+            <div class="preview-stage">
+              <canvas id="stripCanvas" width="880" height="2820" aria-label="Prévia da tirinha de Natal"></canvas>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-green btn-big" id="downloadBtn" disabled>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 4v12m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Baixar PNG
+              </button>
+            </div>
+            <div class="btn-row" style="margin-top:10px">
+              <button type="button" class="btn-ghost" id="printSheetBtn" disabled style="flex:1 1 220px">
+                Folha 10 × 15 p/ imprimir (2 tirinhas)
+              </button>
+            </div>
+            <p class="download-note" id="downloadNote">
+              Complete as 4 fotos para liberar o download. A folha 10 × 15 traz duas tirinhas lado a lado,
+              prontas para recortar depois de imprimir em papel fotográfico.
+            </p>
+            <p class="download-note">Suas fotos ficam só nesta aba do navegador — nada é enviado nem salvo.</p>
+          </section>
+        </div>
+      </div>
+
+      <footer>Feita para o Natal de 2026 · Chame quem você ama, faça as poses e guarde a tirinha.</footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- decorative snowfall ---------- */
+        var snowBox = document.getElementById("snowfall");
+        for (var s = 0; s < 42; s++) {
+          var flake = document.createElement("span");
+          var size = 3 + Math.random() * 5;
+          flake.style.width = size + "px";
+          flake.style.height = size + "px";
+          flake.style.left = Math.random() * 100 + "vw";
+          flake.style.opacity = String(0.35 + Math.random() * 0.5);
+          flake.style.animationDuration = 9 + Math.random() * 10 + "s";
+          flake.style.animationDelay = -Math.random() * 14 + "s";
+          snowBox.appendChild(flake);
+        }
+
+        /* ---------- state ---------- */
+        var POSES = [
+          "Foto 1 de 4 — sorria!",
+          "Foto 2 de 4 — faça uma careta!",
+          "Foto 3 de 4 — mande um beijo!",
+          "Foto 4 de 4 — pose de Natal!"
+        ];
+
+        var TEMPLATES = [
+          { id: "classica", name: "Clássica", bg: "#9e1b32", bg2: "#7c1226", ink: "#fff7ea", soft: "#f6cfd4", accent: "#e9b949", frame: "#ffffff", dark: true },
+          { id: "pinheiro", name: "Pinheiro", bg: "#14532d", bg2: "#0d3b20", ink: "#f4fbf2", soft: "#bfe3c8", accent: "#e9b949", frame: "#ffffff", dark: true },
+          { id: "noite", name: "Noite dourada", bg: "#1b2a4a", bg2: "#101c33", ink: "#fdf6e0", soft: "#c3cfe8", accent: "#e9b949", frame: "#ffffff", dark: true },
+          { id: "neve", name: "Neve", bg: "#f6f1e4", bg2: "#ece1c9", ink: "#8f1a26", soft: "#5d6b57", accent: "#b4232f", frame: "#ffffff", dark: false }
+        ];
+
+        var FILTERS = [
+          { id: "original", name: "Original", css: "none", tint: null },
+          { id: "quente", name: "Quente", css: "sepia(0.32) saturate(1.35) hue-rotate(-8deg) brightness(1.05)", tint: "rgba(255,160,60,0.08)" },
+          { id: "vintage", name: "Vintage", css: "sepia(0.55) contrast(0.94) brightness(1.03) saturate(0.82)", tint: "rgba(120,80,30,0.10)" },
+          { id: "pb", name: "Preto e branco", css: "grayscale(1) contrast(1.12) brightness(1.02)", tint: null },
+          { id: "gelo", name: "Gelo", css: "brightness(1.09) saturate(0.82) hue-rotate(10deg) contrast(1.03)", tint: "rgba(140,190,255,0.13)" }
+        ];
+
+        var state = {
+          photos: [null, null, null, null], // canvas elements 1000x750
+          template: TEMPLATES[0],
+          filter: FILTERS[0],
+          layout: "tirinha",
+          lights: true,
+          snow: true,
+          holly: true,
+          stream: null,
+          facing: "user",
+          capturing: false,
+          cancelToken: 0
+        };
+
+        /* ---------- elements ---------- */
+        var stage = document.getElementById("stage");
+        var video = document.getElementById("video");
+        var poseText = document.getElementById("poseText");
+        var countdownEl = document.getElementById("countdown");
+        var flashEl = document.getElementById("flash");
+        var statusEl = document.getElementById("status");
+        var mainBtn = document.getElementById("mainBtn");
+        var mainBtnLabel = document.getElementById("mainBtnLabel");
+        var cameraTools = document.getElementById("cameraTools");
+        var flipBtn = document.getElementById("flipBtn");
+        var stopBtn = document.getElementById("stopBtn");
+        var clearBtn = document.getElementById("clearBtn");
+        var cancelBtn = document.getElementById("cancelBtn");
+        var fileInput = document.getElementById("fileInput");
+        var thumbsBox = document.getElementById("thumbs");
+        var dotsBox = document.getElementById("progressDots");
+        var retakeHint = document.getElementById("retakeHint");
+        var stripCanvas = document.getElementById("stripCanvas");
+        var downloadBtn = document.getElementById("downloadBtn");
+        var printSheetBtn = document.getElementById("printSheetBtn");
+        var titleInput = document.getElementById("titleInput");
+        var subtitleInput = document.getElementById("subtitleInput");
+
+        function setStatus(msg, isError) {
+          statusEl.textContent = msg || "";
+          statusEl.classList.toggle("error", !!isError);
+        }
+        function filledCount() {
+          return state.photos.filter(Boolean).length;
+        }
+
+        /* ---------- thumbnails ---------- */
+        var thumbEls = [];
+        for (var t = 0; t < 4; t++) {
+          (function (idx) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "thumb";
+            b.setAttribute("aria-label", "Foto " + (idx + 1) + " (vazia)");
+            var c = document.createElement("canvas");
+            c.width = 200; c.height = 150;
+            var num = document.createElement("span");
+            num.className = "num";
+            num.textContent = String(idx + 1);
+            var redo = document.createElement("span");
+            redo.className = "redo";
+            redo.textContent = "Refazer esta";
+            b.appendChild(c); b.appendChild(num); b.appendChild(redo);
+            b.addEventListener("click", function () {
+              if (state.capturing) return;
+              if (state.photos[idx] && state.stream) {
+                captureSequence([idx]);
+              } else if (!state.photos[idx]) {
+                setStatus("Ligue a câmera ou envie fotos para preencher o espaço " + (idx + 1) + ".");
+              } else {
+                setStatus("Ligue a câmera para refazer esta foto, ou envie outra da galeria.");
+              }
+            });
+            thumbsBox.appendChild(b);
+            thumbEls.push({ btn: b, canvas: c });
+          })(t);
+        }
+
+        function refreshThumbs() {
+          thumbEls.forEach(function (th, i) {
+            var p = state.photos[i];
+            th.btn.classList.toggle("filled", !!p);
+            th.btn.classList.toggle("retakable", !!p && !!state.stream && !state.capturing);
+            th.btn.setAttribute("aria-label", p ? "Foto " + (i + 1) + (state.stream ? " — toque para refazer" : "") : "Foto " + (i + 1) + " (vazia)");
+            if (p) {
+              var ctx = th.canvas.getContext("2d");
+              ctx.filter = state.filter.css;
+              ctx.drawImage(p, 0, 0, 200, 150);
+              ctx.filter = "none";
+              if (state.filter.tint) { ctx.fillStyle = state.filter.tint; ctx.fillRect(0, 0, 200, 150); }
+            }
+          });
+          var dots = dotsBox.children;
+          var nextIdx = state.photos.indexOf(null);
+          for (var i = 0; i < 4; i++) {
+            dots[i].className = state.photos[i] ? "done" : (i === nextIdx ? "next" : "");
+          }
+          var done = filledCount() === 4;
+          downloadBtn.disabled = !done;
+          printSheetBtn.disabled = !done || state.layout !== "tirinha";
+          retakeHint.hidden = !(filledCount() > 0 && state.stream);
+        }
+
+        /* ---------- canvas drawing helpers ---------- */
+        function rr(ctx, x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.arcTo(x + w, y, x + w, y + r, r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+          ctx.lineTo(x + r, y + h);
+          ctx.arcTo(x, y + h, x, y + h - r, r);
+          ctx.lineTo(x, y + r);
+          ctx.arcTo(x, y, x + r, y, r);
+          ctx.closePath();
+        }
+        function seeded(seed) {
+          return function () {
+            seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+            var z = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+            z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z;
+            return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+        var BULB_COLORS = ["#ffd166", "#ef476f", "#06d6a0", "#4cc9f0", "#ff8fa3", "#f9c74f"];
+
+        function drawLights(ctx, W, topY) {
+          var rand = seeded(42);
+          var sag = 34, x0 = 26, x1 = W - 26;
+          ctx.save();
+          ctx.strokeStyle = "rgba(20,40,28,0.85)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (var x = x0; x <= x1; x += 8) {
+            var p = (x - x0) / (x1 - x0);
+            var y = topY + Math.sin(p * Math.PI * 3) * 0 + Math.sin(p * Math.PI) * sag * 0.55 + Math.sin(p * Math.PI * 6) * 5;
+            if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          var n = Math.max(9, Math.round(W / 78));
+          for (var i = 0; i <= n; i++) {
+            var p2 = i / n;
+            var bx = x0 + p2 * (x1 - x0);
+            var by = topY + Math.sin(p2 * Math.PI) * sag * 0.55 + Math.sin(p2 * Math.PI * 6) * 5;
+            var col = BULB_COLORS[i % BULB_COLORS.length];
+            ctx.strokeStyle = "rgba(20,40,28,0.9)";
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by + 9); ctx.stroke();
+            ctx.save();
+            ctx.shadowColor = col; ctx.shadowBlur = 18;
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.ellipse(bx, by + 19, 7.5, 10.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+            ctx.fillStyle = "rgba(255,255,255,0.85)";
+            ctx.beginPath(); ctx.ellipse(bx - 2.4, by + 15.5, 2.1, 3.2, -0.4, 0, Math.PI * 2); ctx.fill();
+            void rand;
+          }
+          ctx.restore();
+        }
+
+        function drawSnow(ctx, W, H, overPhotos) {
+          var rand = seeded(20261225);
+          ctx.save();
+          var count = Math.round((W * H) / 16000);
+          for (var i = 0; i < count; i++) {
+            var x = rand() * W, y = rand() * H;
+            var r = 1.6 + rand() * 3.6;
+            ctx.globalAlpha = (overPhotos ? 0.28 : 0.5) + rand() * 0.45;
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        function drawSparkles(ctx, W, H) {
+          var rand = seeded(777);
+          ctx.save();
+          ctx.fillStyle = "#f3d27a";
+          for (var i = 0; i < 46; i++) {
+            var x = rand() * W, y = rand() * H, r = 4 + rand() * 7;
+            ctx.globalAlpha = 0.35 + rand() * 0.6;
+            ctx.beginPath();
+            ctx.moveTo(x, y - r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.quadraticCurveTo(x, y, x, y + r);
+            ctx.quadraticCurveTo(x, y, x - r, y);
+            ctx.quadraticCurveTo(x, y, x, y - r);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        function drawHolly(ctx, cx, cy, scale, flip) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale((flip ? -1 : 1) * scale, scale);
+          var leaf = function (rot, col) {
+            ctx.save(); ctx.rotate(rot); ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(26, -16, 52, -6);
+            ctx.quadraticCurveTo(30, 8, 0, 6);
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+          };
+          leaf(-0.7, "#1c7a43");
+          leaf(0.15, "#14532d");
+          leaf(0.95, "#2f9e5f");
+          var berry = function (x, y, col) {
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "rgba(255,255,255,0.85)";
+            ctx.beginPath(); ctx.arc(x - 3, y - 3, 2.6, 0, Math.PI * 2); ctx.fill();
+          };
+          berry(-4, 6, "#c23340");
+          berry(10, 12, "#e04a55");
+          berry(0, 18, "#b4232f");
+          ctx.restore();
+        }
+
+        function drawPhotoSlot(ctx, idx, x, y, w, h, tpl) {
+          var border = 12;
+          ctx.save();
+          ctx.shadowColor = "rgba(0,0,0,0.28)";
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetY = 5;
+          ctx.fillStyle = tpl.frame;
+          rr(ctx, x - border, y - border, w + border * 2, h + border * 2, 18);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          rr(ctx, x, y, w, h, 10);
+          ctx.clip();
+          var p = state.photos[idx];
+          if (p) {
+            ctx.filter = state.filter.css;
+            ctx.drawImage(p, x, y, w, h);
+            ctx.filter = "none";
+            if (state.filter.tint) { ctx.fillStyle = state.filter.tint; ctx.fillRect(x, y, w, h); }
+          } else {
+            var g = ctx.createLinearGradient(x, y, x, y + h);
+            if (tpl.dark) { g.addColorStop(0, tpl.bg); g.addColorStop(1, tpl.bg2); }
+            else { g.addColorStop(0, "#e7ddc8"); g.addColorStop(1, "#d8c9a8"); }
+            ctx.fillStyle = g;
+            ctx.fillRect(x, y, w, h);
+            ctx.strokeStyle = tpl.dark ? "rgba(255,255,255,0.55)" : "rgba(143,26,38,0.45)";
+            ctx.lineWidth = 3;
+            ctx.setLineDash([14, 11]);
+            rr(ctx, x + 20, y + 20, w - 40, h - 40, 12);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = tpl.dark ? "rgba(255,255,255,0.92)" : "#8f1a26";
+            ctx.font = Math.round(h * 0.3) + "px 'DM Serif Display', Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(String(idx + 1), x + w / 2, y + h / 2 - 14);
+            ctx.font = "700 " + Math.round(h * 0.052) + "px 'Nunito Sans', sans-serif";
+            ctx.globalAlpha = 0.85;
+            ctx.fillText("SUA FOTO AQUI", x + w / 2, y + h / 2 + h * 0.19);
+            ctx.globalAlpha = 1;
+          }
+          ctx.restore();
+        }
+
+        function fitFont(ctx, text, maxW, startPx, family) {
+          var px = startPx;
+          ctx.font = px + "px " + family;
+          while (ctx.measureText(text).width > maxW && px > 30) {
+            px -= 4;
+            ctx.font = px + "px " + family;
+          }
+          return px;
+        }
+
+        function renderStrip() {
+          var tpl = state.template;
+          var isStrip = state.layout === "tirinha";
+          var W, H, pad, gap, pw, ph, headerH, footerH;
+          if (isStrip) {
+            W = 880; pad = 64; gap = 34; pw = W - pad * 2; ph = pw * 0.75;
+            headerH = state.lights ? 108 : 40; footerH = 330;
+            H = headerH + ph * 4 + gap * 3 + footerH;
+          } else {
+            W = 1440; pad = 64; gap = 36; pw = (W - pad * 2 - gap) / 2; ph = pw * 0.75;
+            headerH = state.lights ? 118 : 48; footerH = 320;
+            H = headerH + ph * 2 + gap + footerH;
+          }
+          stripCanvas.width = W;
+          stripCanvas.height = Math.round(H);
+          stripCanvas.classList.toggle("grade", !isStrip);
+
+          var ctx = stripCanvas.getContext("2d");
+          var bg = ctx.createLinearGradient(0, 0, 0, H);
+          bg.addColorStop(0, tpl.bg);
+          bg.addColorStop(1, tpl.bg2);
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+
+          /* subtle border inset */
+          ctx.strokeStyle = tpl.dark ? "rgba(255,255,255,0.28)" : "rgba(143,26,38,0.30)";
+          ctx.lineWidth = 3;
+          rr(ctx, 18, 18, W - 36, H - 36, 26);
+          ctx.stroke();
+
+          if (tpl.id === "noite") drawSparkles(ctx, W, H);
+          if (state.snow && !tpl.dark) drawSnow(ctx, W, H, false);
+
+          if (state.lights) drawLights(ctx, W, 34);
+
+          var slots = [];
+          if (isStrip) {
+            for (var i = 0; i < 4; i++) slots.push([pad, headerH + i * (ph + gap)]);
+          } else {
+            slots = [
+              [pad, headerH],
+              [pad + pw + gap, headerH],
+              [pad, headerH + ph + gap],
+              [pad + pw + gap, headerH + ph + gap]
+            ];
+          }
+          slots.forEach(function (pos, i) { drawPhotoSlot(ctx, i, pos[0], pos[1], pw, ph, tpl); });
+
+          if (state.snow && tpl.dark) drawSnow(ctx, W, H, true);
+
+          /* footer */
+          var footerTop = H - footerH;
+          var cx = W / 2;
+          var title = (titleInput.value || "").trim() || "Feliz Natal!";
+          var subtitle = (subtitleInput.value || "").trim();
+
+          /* ornament divider */
+          ctx.save();
+          ctx.strokeStyle = tpl.accent;
+          ctx.lineWidth = 3;
+          var oy = footerTop + 52;
+          ctx.beginPath(); ctx.moveTo(cx - 150, oy); ctx.lineTo(cx - 26, oy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx + 26, oy); ctx.lineTo(cx + 150, oy); ctx.stroke();
+          ctx.fillStyle = tpl.accent;
+          ctx.beginPath();
+          ctx.moveTo(cx, oy - 11); ctx.lineTo(cx + 11, oy); ctx.lineTo(cx, oy + 11); ctx.lineTo(cx - 11, oy);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.fillStyle = tpl.ink;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          fitFont(ctx, title, W - 240, isStrip ? 118 : 128, "'Great Vibes', cursive");
+          ctx.fillText(title, cx, footerTop + 152);
+          if (subtitle) {
+            ctx.fillStyle = tpl.soft;
+            var sub = subtitle.toUpperCase();
+            fitFont(ctx, sub, W - 220, 40, "'Nunito Sans', sans-serif");
+            ctx.font = "800 " + ctx.font;
+            try { ctx.letterSpacing = "6px"; } catch (e) { /* older browser */ }
+            ctx.fillText(sub, cx, footerTop + 240);
+            try { ctx.letterSpacing = "0px"; } catch (e) { /* ignore */ }
+          }
+          ctx.restore();
+
+          if (state.holly) {
+            drawHolly(ctx, 74, H - 96, 0.95, false);
+            drawHolly(ctx, W - 74, H - 96, 0.95, true);
+          }
+        }
+
+        function refreshAll() {
+          renderStrip();
+          refreshThumbs();
+        }
+
+        /* ---------- template / filter / layout controls ---------- */
+        var swatchesBox = document.getElementById("swatches");
+        TEMPLATES.forEach(function (tpl) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "swatch";
+          b.setAttribute("aria-pressed", tpl === state.template ? "true" : "false");
+          b.setAttribute("aria-label", "Modelo " + tpl.name);
+          var mini = document.createElement("span");
+          mini.className = "mini";
+          mini.style.background = "linear-gradient(180deg," + tpl.bg + "," + tpl.bg2 + ")";
+          for (var i = 0; i < 4; i++) mini.appendChild(document.createElement("i"));
+          var label = document.createElement("span");
+          label.textContent = tpl.name;
+          b.appendChild(mini); b.appendChild(label);
+          b.addEventListener("click", function () {
+            state.template = tpl;
+            Array.prototype.forEach.call(swatchesBox.children, function (el) {
+              el.setAttribute("aria-pressed", el === b ? "true" : "false");
+            });
+            renderStrip();
+          });
+          swatchesBox.appendChild(b);
+        });
+
+        var filterBox = document.getElementById("filterPills");
+        FILTERS.forEach(function (f) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "pill";
+          b.textContent = f.name;
+          b.setAttribute("aria-pressed", f === state.filter ? "true" : "false");
+          b.addEventListener("click", function () {
+            state.filter = f;
+            Array.prototype.forEach.call(filterBox.children, function (el) {
+              el.setAttribute("aria-pressed", el === b ? "true" : "false");
+            });
+            refreshAll();
+          });
+          filterBox.appendChild(b);
+        });
+
+        var layoutBox = document.getElementById("layoutPills");
+        Array.prototype.forEach.call(layoutBox.children, function (b) {
+          b.addEventListener("click", function () {
+            state.layout = b.getAttribute("data-layout");
+            Array.prototype.forEach.call(layoutBox.children, function (el) {
+              el.setAttribute("aria-pressed", el === b ? "true" : "false");
+            });
+            refreshAll();
+          });
+        });
+
+        [["toggleLights", "lights"], ["toggleSnow", "snow"], ["toggleHolly", "holly"]].forEach(function (pair) {
+          var el = document.getElementById(pair[0]);
+          el.addEventListener("click", function () {
+            state[pair[1]] = !state[pair[1]];
+            el.setAttribute("aria-pressed", state[pair[1]] ? "true" : "false");
+            renderStrip();
+          });
+        });
+
+        titleInput.addEventListener("input", renderStrip);
+        subtitleInput.addEventListener("input", renderStrip);
+
+        /* ---------- sound (soft beeps + shutter) ---------- */
+        var audioCtx = null;
+        function beep(freq, dur, gainVal) {
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var o = audioCtx.createOscillator();
+            var g = audioCtx.createGain();
+            o.type = "sine"; o.frequency.value = freq;
+            g.gain.setValueAtTime(gainVal || 0.06, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + dur);
+          } catch (e) { /* sound is optional */ }
+        }
+
+        /* ---------- camera ---------- */
+        function updateMainBtn() {
+          if (state.capturing) {
+            mainBtnLabel.textContent = "Fotografando…";
+            mainBtn.disabled = true;
+          } else if (state.stream) {
+            mainBtnLabel.textContent = filledCount() === 4 ? "Refazer as 4 fotos" : "Tirar as 4 fotos";
+            mainBtn.disabled = false;
+          } else {
+            mainBtnLabel.textContent = "Ligar a câmera";
+            mainBtn.disabled = false;
+          }
+          cameraTools.hidden = !state.stream && filledCount() === 0;
+          flipBtn.hidden = !state.stream;
+          stopBtn.hidden = !state.stream;
+          clearBtn.hidden = filledCount() === 0;
+          cancelBtn.hidden = !state.capturing;
+        }
+
+        function stopStream() {
+          if (state.stream) {
+            state.stream.getTracks().forEach(function (tr) { tr.stop(); });
+            state.stream = null;
+          }
+          video.srcObject = null;
+          stage.classList.remove("live");
+        }
+
+        function startCamera() {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            setStatus("Este navegador não liberou a câmera aqui dentro. Sem problema: envie 4 fotos da galeria no botão ao lado.", true);
+            return Promise.resolve(false);
+          }
+          setStatus("Pedindo permissão da câmera…");
+          return navigator.mediaDevices.getUserMedia({
+            video: { facingMode: state.facing, width: { ideal: 1280 }, height: { ideal: 960 } },
+            audio: false
+          }).then(function (stream) {
+            stopStream();
+            state.stream = stream;
+            video.srcObject = stream;
+            video.classList.toggle("mirror", state.facing === "user");
+            stage.classList.add("live");
+            poseText.textContent = "Prepare-se — quando quiser, toque em “Tirar as 4 fotos”.";
+            setStatus("Câmera ligada! Enquadre todo mundo e toque em “Tirar as 4 fotos”.");
+            refreshAll(); updateMainBtn();
+            return true;
+          }).catch(function (err) {
+            var msg = "Não consegui ligar a câmera. Você pode enviar 4 fotos da galeria no botão ao lado.";
+            if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
+              msg = "A permissão da câmera foi negada. Libere o acesso nas configurações do navegador — ou envie 4 fotos da galeria no botão ao lado.";
+            } else if (err && err.name === "NotFoundError") {
+              msg = "Nenhuma câmera foi encontrada neste aparelho. Envie 4 fotos da galeria no botão ao lado.";
+            }
+            setStatus(msg, true);
+            updateMainBtn();
+            return false;
+          });
+        }
+
+        function captureFrame() {
+          var vw = video.videoWidth, vh = video.videoHeight;
+          if (!vw || !vh) return null;
+          var targetRatio = 4 / 3;
+          var sw = vw, sh = vh, sx = 0, sy = 0;
+          if (vw / vh > targetRatio) { sw = vh * targetRatio; sx = (vw - sw) / 2; }
+          else { sh = vw / targetRatio; sy = (vh - sh) / 2; }
+          var c = document.createElement("canvas");
+          c.width = 1000; c.height = 750;
+          var ctx = c.getContext("2d");
+          if (state.facing === "user") {
+            ctx.translate(1000, 0);
+            ctx.scale(-1, 1);
+          }
+          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, 1000, 750);
+          return c;
+        }
+
+        function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+        function captureSequence(indices) {
+          if (!state.stream || state.capturing) return;
+          var token = ++state.cancelToken;
+          state.capturing = true;
+          updateMainBtn(); refreshThumbs();
+          setStatus("");
+
+          var chain = Promise.resolve();
+          indices.forEach(function (idx, step) {
+            chain = chain.then(function () {
+              if (token !== state.cancelToken) return;
+              poseText.textContent = POSES[idx];
+              var counts = [3, 2, 1];
+              var cChain = Promise.resolve();
+              counts.forEach(function (n) {
+                cChain = cChain.then(function () {
+                  if (token !== state.cancelToken) return;
+                  countdownEl.textContent = String(n);
+                  countdownEl.classList.add("show");
+                  countdownEl.classList.remove("pop");
+                  void countdownEl.offsetWidth;
+                  countdownEl.classList.add("pop");
+                  beep(n === 1 ? 880 : 620, 0.16, 0.05);
+                  return sleep(780);
+                });
+              });
+              return cChain.then(function () {
+                if (token !== state.cancelToken) return;
+                countdownEl.classList.remove("show");
+                flashEl.classList.remove("go");
+                void flashEl.offsetWidth;
+                flashEl.classList.add("go");
+                beep(1320, 0.09, 0.07);
+                var frame = captureFrame();
+                if (frame) {
+                  state.photos[idx] = frame;
+                  refreshAll();
+                }
+                if (step < indices.length - 1) {
+                  poseText.textContent = "Boa! Próxima pose…";
+                  return sleep(650);
+                }
+              });
+            });
+          });
+
+          chain.then(function () {
+            state.capturing = false;
+            countdownEl.classList.remove("show");
+            if (token === state.cancelToken) {
+              if (filledCount() === 4) {
+                poseText.textContent = "Pronto! Sua tirinha está montada.";
+                setStatus("As 4 fotos estão prontas. Escolha o modelo, escreva o recado e baixe o PNG aqui do lado.");
+              } else {
+                poseText.textContent = "Prepare-se…";
+              }
+            }
+            refreshAll(); updateMainBtn();
+          });
+        }
+
+        mainBtn.addEventListener("click", function () {
+          if (state.capturing) return;
+          if (!state.stream) {
+            startCamera();
+          } else {
+            captureSequence([0, 1, 2, 3]);
+          }
+        });
+
+        flipBtn.addEventListener("click", function () {
+          if (state.capturing) return;
+          state.facing = state.facing === "user" ? "environment" : "user";
+          startCamera();
+        });
+
+        stopBtn.addEventListener("click", function () {
+          state.cancelToken++;
+          state.capturing = false;
+          stopStream();
+          setStatus(filledCount() === 4
+            ? "Câmera desligada. Sua tirinha continua pronta para baixar."
+            : "Câmera desligada. Ligue de novo quando quiser continuar.");
+          refreshAll(); updateMainBtn();
+        });
+
+        clearBtn.addEventListener("click", function () {
+          if (state.capturing) return;
+          state.photos = [null, null, null, null];
+          setStatus("Fotos apagadas. Comece de novo quando quiser.");
+          if (state.stream) poseText.textContent = "Prepare-se — quando quiser, toque em “Tirar as 4 fotos”.";
+          refreshAll(); updateMainBtn();
+        });
+
+        cancelBtn.addEventListener("click", function () {
+          state.cancelToken++;
+          state.capturing = false;
+          countdownEl.classList.remove("show");
+          poseText.textContent = "Contagem parada. Quando quiser, tente de novo.";
+          setStatus("Contagem interrompida — as fotos já tiradas foram mantidas.");
+          refreshAll(); updateMainBtn();
+        });
+
+        /* ---------- upload fallback ---------- */
+        function imageToPhotoCanvas(img) {
+          var iw = img.naturalWidth || img.width;
+          var ih = img.naturalHeight || img.height;
+          var targetRatio = 4 / 3;
+          var sw = iw, sh = ih, sx = 0, sy = 0;
+          if (iw / ih > targetRatio) { sw = ih * targetRatio; sx = (iw - sw) / 2; }
+          else { sh = iw / targetRatio; sy = (ih - sh) / 2; }
+          var c = document.createElement("canvas");
+          c.width = 1000; c.height = 750;
+          c.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, 1000, 750);
+          return c;
+        }
+
+        document.getElementById("uploadBtn").addEventListener("click", function () {
+          fileInput.click();
+        });
+
+        fileInput.addEventListener("change", function () {
+          var files = Array.prototype.slice.call(fileInput.files || []);
+          fileInput.value = "";
+          if (!files.length) return;
+          if (filledCount() === 4) state.photos = [null, null, null, null];
+          var emptySlots = [];
+          state.photos.forEach(function (p, i) { if (!p) emptySlots.push(i); });
+          var toLoad = files.slice(0, emptySlots.length);
+          var loaded = 0, failed = 0;
+          setStatus("Carregando suas fotos…");
+
+          toLoad.forEach(function (file, k) {
+            var url = URL.createObjectURL(file);
+            var img = new Image();
+            img.onload = function () {
+              state.photos[emptySlots[k]] = imageToPhotoCanvas(img);
+              URL.revokeObjectURL(url);
+              loaded++;
+              refreshAll(); updateMainBtn();
+              if (loaded + failed === toLoad.length) finishUpload(loaded, failed);
+            };
+            img.onerror = function () {
+              URL.revokeObjectURL(url);
+              failed++;
+              if (loaded + failed === toLoad.length) finishUpload(loaded, failed);
+            };
+            img.src = url;
+          });
+
+          function finishUpload(ok, bad) {
+            if (filledCount() === 4) {
+              setStatus("As 4 fotos estão na tirinha. Escolha o modelo, escreva o recado e baixe o PNG.");
+            } else if (ok > 0) {
+              setStatus("Foto(s) adicionada(s). Faltam " + (4 - filledCount()) + " para completar a tirinha — envie mais ou ligue a câmera.");
+            }
+            if (bad > 0) {
+              setStatus(bad + " arquivo(s) não puderam ser lidos (formato não suportado). Tente JPG ou PNG.", true);
+            }
+            refreshAll(); updateMainBtn();
+          }
+        });
+
+        /* ---------- downloads ---------- */
+        function downloadCanvas(canvas, filename) {
+          if (canvas.toBlob) {
+            canvas.toBlob(function (blob) {
+              if (!blob) { fallbackDownload(canvas, filename); return; }
+              var url = URL.createObjectURL(blob);
+              triggerDownload(url, filename);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+            }, "image/png");
+          } else {
+            fallbackDownload(canvas, filename);
+          }
+        }
+        function fallbackDownload(canvas, filename) {
+          triggerDownload(canvas.toDataURL("image/png"), filename);
+        }
+        function triggerDownload(href, filename) {
+          var a = document.createElement("a");
+          a.href = href;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+
+        downloadBtn.addEventListener("click", function () {
+          renderStrip();
+          downloadCanvas(stripCanvas, state.layout === "tirinha" ? "tirinha-de-natal-2026.png" : "grade-de-natal-2026.png");
+          setStatus("Download iniciado — confira sua pasta de downloads ou galeria.");
+        });
+
+        printSheetBtn.addEventListener("click", function () {
+          renderStrip();
+          /* 10x15 cm sheet at ~300dpi: 1181x1772. Two strips side by side. */
+          var sheet = document.createElement("canvas");
+          sheet.width = 1240; sheet.height = 1860;
+          var ctx = sheet.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, sheet.width, sheet.height);
+          var margin = 36, gapSheet = 44;
+          var stripW = (sheet.width - margin * 2 - gapSheet) / 2;
+          var stripH = stripW * (stripCanvas.height / stripCanvas.width);
+          if (stripH > sheet.height - margin * 2) {
+            stripH = sheet.height - margin * 2;
+            stripW = stripH * (stripCanvas.width / stripCanvas.height);
+          }
+          var totalW = stripW * 2 + gapSheet;
+          var x0 = (sheet.width - totalW) / 2;
+          var y0 = (sheet.height - stripH) / 2;
+          ctx.drawImage(stripCanvas, x0, y0, stripW, stripH);
+          ctx.drawImage(stripCanvas, x0 + stripW + gapSheet, y0, stripW, stripH);
+          /* cut guide */
+          ctx.save();
+          ctx.strokeStyle = "rgba(0,0,0,0.35)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([10, 10]);
+          ctx.beginPath();
+          ctx.moveTo(sheet.width / 2, y0 - 14);
+          ctx.lineTo(sheet.width / 2, y0 + stripH + 14);
+          ctx.stroke();
+          ctx.restore();
+          downloadCanvas(sheet, "tirinhas-de-natal-10x15.png");
+          setStatus("Folha 10 × 15 baixada: imprima em papel fotográfico e recorte na linha tracejada.");
+        });
+
+        /* ---------- init ---------- */
+        refreshAll();
+        updateMainBtn();
+        setStatus("Toque em “Ligar a câmera” para começar — ou envie 4 fotos da galeria.");
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () { renderStrip(); });
+          if (document.fonts.load) {
+            document.fonts.load("100px 'Great Vibes'").then(function () { renderStrip(); }).catch(function () {});
+            document.fonts.load("40px 'DM Serif Display'").then(function () { renderStrip(); }).catch(function () {});
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
