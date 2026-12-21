@@ -17,6 +17,20 @@ Sem câmera, dá para enviar 4 fotos da galeria.
 
 Nenhuma foto é enviada para servidor algum: captura, montagem da tirinha e download acontecem só no navegador. Salve a tirinha antes de fechar a página.
 
+## Testes de navegador
+
+Para usar a cabine, basta o `index.html`. Para executar os testes, instale Node.js 20 ou superior com npm e Python 3. Na raiz do projeto, rode os comandos abaixo.
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+```
+
+O Playwright inicia e encerra um servidor local em `http://127.0.0.1:8000`. Deixe a porta livre ou escolha outra com `CABINE_PORT=8001 npm test`.
+
+Os testes usam uma câmera simulada do Chromium, imagens geradas em memória e fontes do sistema. Eles conferem a captura, a galeria, a prévia, os PNGs e a disposição dos controles em três tamanhos de tela. A câmera e as permissões de um celular real exigem um teste separado em HTTPS. A impressão e o recorte também precisam de uma conferência em papel.
+
 ## Origem
 
 Criada com o Muse em dezembro de 2026, inspirada em cabines de fotos de Natal feitas com IA que circularam no Instagram.
