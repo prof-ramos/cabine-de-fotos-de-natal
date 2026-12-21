@@ -30,3 +30,17 @@ Keep photos on the device. Check the browser’s Network panel for unexpected im
 ## Commits and Pull Requests
 
 The sole commit uses a short Portuguese subject, `Cabine de fotos de Natal no navegador`. Follow that style. Describe the change, link relevant issues, and list browsers and flows tested. For visual changes, include screenshots using nonpersonal sample images.
+
+## Agent skills
+
+### Issue tracker
+
+Use GitHub Issues as described in [the tracker guide](docs/agents/issue-tracker.md).
+
+### Triage labels
+
+Follow the five [triage roles](docs/agents/triage-labels.md).
+
+### Domain docs
+
+The booth has one domain. Follow [the domain guide](docs/agents/domain.md) for GLOSSARY.md and docs/adr/ when present.
