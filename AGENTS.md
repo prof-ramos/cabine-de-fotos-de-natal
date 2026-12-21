@@ -1,0 +1,32 @@
+# Repository Guidelines
+
+## Project Structure
+
+The entire photo booth lives in `index.html`. The inline stylesheet defines the responsive layout and color themes. The markup groups controls into camera, styling, and text steps alongside the preview. The closing script handles capture, gallery imports, canvas rendering, and PNG downloads.
+
+Edit `TEMPLATES` and `FILTERS` for styling options. Follow `renderStrip()` to see how the preview and exports share drawing code. Canvas helpers draw decorations, and Google Fonts supplies typefaces. Update `README.md` when usage or privacy behavior changes.
+
+## Local Development
+
+Run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root and open `http://localhost:8000`. Reload after editing. There is no dependency installation or build step.
+
+Use HTTPS for camera testing on a separate phone. Opening `index.html` directly can block camera access on some devices.
+
+## Coding Style
+
+Use two spaces per indentation level, double quotes, and JavaScript semicolons. Keep helpers inside the existing script closure. Use camelCase for functions and DOM IDs, uppercase for configuration tables, and kebab-case for CSS custom properties such as `--green-bright`. Write interface text and README updates in Brazilian Portuguese. No formatter or linter is configured.
+
+## Manual Testing
+
+There is no automated test suite or coverage threshold. Check affected flows on desktop and mobile.
+
+1. Capture four photos and retake one. Verify the other three stay in place.
+2. Deny camera access and import four distinct gallery images. Confirm their order.
+3. Switch between the strip and 2×2 grid. Change filters, decorations, and text, then compare the downloaded PNG with the preview.
+4. Open the 10×15 print PNG and check for two complete copies and a centered cut guide.
+
+Keep photos on the device. Check the browser’s Network panel for unexpected image uploads during capture and export.
+
+## Commits and Pull Requests
+
+The sole commit uses a short Portuguese subject, `Cabine de fotos de Natal no navegador`. Follow that style. Describe the change, link relevant issues, and list browsers and flows tested. For visual changes, include screenshots using nonpersonal sample images.
