@@ -21,6 +21,10 @@ Para repetir os testes, rode `npm ci`, `npx playwright install chromium` e `npm 
 | 009 | [Estudo de troca individual pela galeria](009-troca-individual.md) | P3 | S | — | DONE |
 | 010 | [Estudo de privacidade no modo festa](010-modo-festa.md) | P3 | M | — | DONE |
 | 011 | [Estudo de funcionamento offline](011-offline.md) | P3 | M | — | DONE |
+| 012 | [CI no GitHub Actions para testes Playwright](012-ci-playwright.md) ([#10](https://github.com/prof-ramos/cabine-de-fotos-de-natal/issues/10)) | P1 | S | — | TODO |
+| 013 | [Aviso antes de sair com fotos não salvas](013-aviso-ao-sair.md) ([#11](https://github.com/prof-ramos/cabine-de-fotos-de-natal/issues/11)) | P1 | S | — | TODO |
+| 014 | [CSP restritiva e no-referrer nas fontes](014-csp-privacidade.md) ([#12](https://github.com/prof-ramos/cabine-de-fotos-de-natal/issues/12)) | P2 | S | — | TODO |
+| 015 | [Rótulo Refazer visível em telas de toque](015-refazer-toque.md) ([#13](https://github.com/prof-ramos/cabine-de-fotos-de-natal/issues/13)) | P2 | S | — | TODO |
 
 S representa algumas horas e M cerca de um dia. Para os estudos, a estimativa cobre apenas a decisão documentada. O executor deve ler o plano completo, respeitar as condições de parada e atualizar sua linha, salvo quando o revisor controlar o índice. Use TODO, IN PROGRESS, DONE, BLOCKED ou REJECTED. Explique bloqueios e rejeições na própria linha.
 
