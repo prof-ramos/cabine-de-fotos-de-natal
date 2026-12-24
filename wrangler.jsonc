@@ -1,0 +1,11 @@
+{
+  // Publica em https://cabine.proframos.com com: npx wrangler deploy
+  "name": "cabine-de-natal",
+  "compatibility_date": "2026-12-01",
+  "main": "cloudflare/worker.js",
+  // .assetsignore limita o que vai ao ar.
+  "assets": { "directory": "./", "binding": "ASSETS", "run_worker_first": true },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "cabine.proframos.com", "custom_domain": true }]
+}
