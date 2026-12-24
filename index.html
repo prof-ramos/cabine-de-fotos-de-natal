@@ -23,7 +23,7 @@
         --campo: #f3faf7;
         --ink: #12302b;
         --ink-soft: #294a43;
-        --line: rgba(18, 48, 43, 0.55);
+        --line: rgba(18, 48, 43, 0.7);
         --moldura: #12302b;
         --cortina: #a3182b;
         --cortina-deep: #7f0f20;
@@ -38,7 +38,7 @@
           --campo: #0f2d28;
           --ink: #e4f3ee;
           --ink-soft: #b5d0c8;
-          --line: rgba(228, 243, 238, 0.5);
+          --line: rgba(228, 243, 238, 0.6);
           --moldura: #0a201c;
           --danger: #ffbdb8;
         }
@@ -151,7 +151,7 @@
       .flash.go { animation: flash 0.34s ease-out; }
       @keyframes flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
 
-      .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+      .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
       .thumb {
         position: relative; overflow: hidden; padding: 0; border-radius: 4px;
         border: 2px dashed var(--line); background: transparent; color: var(--ink-soft);
@@ -168,9 +168,18 @@
         background: rgba(7, 18, 15, 0.82); color: #fff; font-size: 0.75rem; font-weight: 600;
         padding: 4px 2px; display: none;
       }
+      .thumb .redo svg { display: none; }
       .thumb.retakable { cursor: pointer; }
       .thumb.retakable:hover .redo, .thumb.retakable:focus-visible .redo { display: block; }
-      @media (hover: none) { .thumb.retakable .redo { display: block; } }
+      /* No toque, só um selo no canto: a foto precisa continuar visível. */
+      @media (hover: none) {
+        .thumb.retakable .redo {
+          display: grid; place-items: center; left: auto; right: 3px; bottom: 3px;
+          width: 24px; height: 24px; padding: 0; border-radius: 50%;
+        }
+        .thumb .redo svg { display: block; }
+        .thumb .redo span { display: none; }
+      }
 
       /* ---- Botões ---- */
       .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
@@ -186,13 +195,21 @@
       button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
       button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       .btn-primary { background: var(--cortina); color: #fff; flex: 1 1 260px; min-height: 60px; font-size: 1.125rem; }
-      .btn-primary:hover:not(:disabled) { background: var(--cortina-deep); }
       .btn-ink { background: var(--ink); color: var(--esmalte); }
-      .btn-ink:hover:not(:disabled) { background: var(--ink-soft); }
       .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
-      .btn-ghost:hover:not(:disabled) { border-color: var(--ink); }
+      /* O vermelho marca sempre o próximo passo: fotografar e, com a tirinha pronta, baixar. */
+      .pronta .btn-primary { background: transparent; color: var(--ink); border-color: var(--line); min-height: 48px; font-size: 1rem; }
+      .pronta .btn-ink { background: var(--cortina); color: #fff; }
+      @media (hover: hover) {
+        .btn-primary:hover:not(:disabled), .pronta .btn-ink:hover:not(:disabled) { background: var(--cortina-deep); }
+        .btn-ghost:hover:not(:disabled), .pronta .btn-primary:hover:not(:disabled) { border-color: var(--ink); }
+        .pronta .btn-primary:hover:not(:disabled) { background: transparent; }
+      }
 
-      .status { margin: 14px 0 0; min-height: 1.5em; line-height: 1.5; }
+      .aviso { display: flex; align-items: center; gap: 12px; margin-top: 14px; min-height: 48px; scroll-margin: 12px; }
+      .aviso button { flex: none; }
+
+      .status { margin: 0; flex: 1; line-height: 1.5; }
       .status.error { color: var(--danger); font-weight: 600; }
 
       /* ---- Opções ---- */
@@ -286,6 +303,40 @@
         .swatch .mini { width: 28px; height: 78px; padding: 4px 4px 12px; gap: 3px; }
       }
 
+      /* Notebook baixo: visor e botão principal na mesma tela. */
+      @media (min-width: 881px) {
+        .visor { width: 100%; max-width: max(480px, calc((100dvh - 290px) * 4 / 3 + 120px)); }
+      }
+      /* Celular deitado: o visor ocupa a altura da tela e os botões ficam ao lado. */
+      @media (orientation: landscape) and (max-height: 500px) {
+        .wrap { padding-top: 14px; }
+        .hero { margin-bottom: 12px; }
+        h1 { font-size: 1.375rem; margin-bottom: 4px; }
+        .oficina { grid-template-columns: calc((100dvh - 100px) * 0.3147) minmax(0, 1fr); }
+        .visor {
+          display: grid; column-gap: 16px; max-width: none; align-content: start;
+          grid-template-columns: calc((100dvh - 40px) * 4 / 3 + 52px) minmax(0, 1fr);
+          grid-template-rows: repeat(3, auto) 1fr;
+        }
+        .moldura { grid-row: 1 / -1; align-self: start; grid-template-columns: 10px minmax(0, 1fr) 10px; gap: 8px; padding: 8px; }
+        .painel-luz { border-radius: 5px; }
+        .visor > :not(.moldura):not(.sr-only) { grid-column: 2; }
+        .visor .btn-row { margin: 0 0 8px; gap: 8px; }
+        .visor .btn-row button { flex: 1 1 100%; min-height: 44px; padding: 6px 10px; font-size: 0.9375rem; }
+        #cameraTools button { flex: 1 1 40%; font-size: 0.875rem; padding: 4px; line-height: 1.15; }
+        .aviso { margin: 0; font-size: 0.875rem; min-height: 0; gap: 8px; }
+        .aviso button { min-height: 44px; padding: 6px 10px; }
+        .thumbs { gap: 6px; margin-top: 8px; align-self: start; }
+        .thumb { min-height: 0; }
+        .countdown { font-size: 9rem; }
+        .swatches { grid-template-columns: repeat(4, 1fr); }
+        .pronta .saida p { display: none; }
+        .pronta .wrap { padding-bottom: 90px; }
+      }
+      @media (orientation: landscape) and (max-height: 500px) and (max-width: 760px) {
+        .thumbs { grid-template-columns: repeat(2, 1fr); }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
         .flash.go { animation: none; }
@@ -338,7 +389,10 @@
             <button type="button" class="btn-ghost" id="stopBtn">Desligar câmera</button>
             <button type="button" class="btn-ghost" id="clearBtn">Limpar fotos</button>
           </div>
-          <p class="status" id="status" role="status"></p>
+          <div class="aviso" id="aviso">
+            <p class="status" id="status" role="status"></p>
+            <button type="button" class="btn-ghost" id="undoBtn" hidden>Desfazer</button>
+          </div>
           <div class="thumbs" id="thumbs"></div>
         </section>
 
@@ -496,6 +550,7 @@
           facing: "user",
           capturing: false,
           starting: false,
+          before: null, // fotos antes da última troca, para "Desfazer"
           cancelToken: 0
         };
 
@@ -507,6 +562,8 @@
         var flashEl = document.getElementById("flash");
         var statusEl = document.getElementById("status");
         var mainBtn = document.getElementById("mainBtn");
+        var undoBtn = document.getElementById("undoBtn");
+        var aviso = document.getElementById("aviso");
         var uploadBtn = document.getElementById("uploadBtn");
         var anuncio = document.getElementById("anuncio");
         var downloadNote = document.getElementById("downloadNote");
@@ -548,7 +605,7 @@
             num.textContent = String(idx + 1);
             var redo = document.createElement("span");
             redo.className = "redo";
-            redo.textContent = "Refazer esta";
+            redo.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Refazer esta</span>';
             b.appendChild(c); b.appendChild(num); b.appendChild(redo);
             b.addEventListener("click", function () {
               if (state.capturing) return;
@@ -964,6 +1021,8 @@
           mainBtn.disabled = busy || state.starting;
           uploadBtn.hidden = busy;
           cancelBtn.hidden = !busy;
+          /* só quando uma foto que existia foi trocada ou apagada */
+          undoBtn.hidden = busy || !state.before || !state.before.some(function (p, i) { return p && p !== state.photos[i]; });
           cameraTools.hidden = busy || (!state.stream && filledCount() === 0);
           flipBtn.hidden = !state.stream;
           stopBtn.hidden = !state.stream;
@@ -971,15 +1030,38 @@
           document.body.classList.toggle("fotografando", busy);
         }
 
-        /* A tirinha sai pela fenda quando a quarta foto entra. */
-        function revealStrip() {
-          queda.classList.remove("saindo");
-          void queda.offsetWidth;
-          queda.classList.add("saindo");
-          if (window.matchMedia("(max-width: 880px)").matches) {
-            var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            document.getElementById("tira").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+        function calmMotion() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+        function scrollToEl(el, block) {
+          el.scrollIntoView({ behavior: calmMotion() ? "auto" : "smooth", block: block });
+        }
+
+        /* Ninguém deve ser fotografado sem ver o visor: traz para a tela e espera chegar. */
+        function showStage() {
+          var box = stage.parentNode, r = box.getBoundingClientRect();
+          if (r.top >= 0 && r.bottom <= window.innerHeight) return Promise.resolve();
+          scrollToEl(box, r.height > window.innerHeight ? "start" : "center");
+          return sleep(calmMotion() ? 50 : 700);
+        }
+
+        /* Com a tirinha pronta: ela sai pela fenda e, em tela estreita, a página vai até ela.
+           Se dá para desfazer, para no aviso, que mostra o botão, as miniaturas e a tirinha. */
+        function showResult(animate) {
+          if (animate) {
+            queda.classList.remove("saindo");
+            void queda.offsetWidth;
+            queda.classList.add("saindo");
           }
+          if (window.matchMedia("(max-width: 880px)").matches) {
+            scrollToEl(undoBtn.hidden ? document.getElementById("tira") : aviso, "start");
+          } else if (!undoBtn.hidden) {
+            scrollToEl(aviso, "nearest");
+          }
+        }
+
+        /* Botões que somem ou desativam não podem levar o foco do teclado junto. */
+        function keepFocus(el) {
+          var a = document.activeElement;
+          if (!a || a === document.body || a.disabled || !a.offsetParent) el.focus({ preventScroll: true });
         }
 
         function stopStream() {
@@ -1033,6 +1115,7 @@
           /* muitos celulares só abrem uma câmera por vez: solta a atual antes de pedir a outra */
           stopStream();
           refreshAll(); updateMainBtn();
+          showStage();
           setStatus(previous ? "Virando a câmera…" : "Autorize o uso da câmera quando o navegador pedir.");
           openStream(facing).then(function () {
             setStatus("Câmera ligada. Enquadre todo mundo e toque em “" + (filledCount() === 4 ? "Refazer" : "Tirar") + " as 4 fotos”.");
@@ -1044,6 +1127,7 @@
           }).then(function () {
             state.starting = false;
             refreshAll(); updateMainBtn();
+            keepFocus(mainBtn);
           });
         }
 
@@ -1076,11 +1160,16 @@
         function captureSequence(indices) {
           if (!state.stream || state.capturing) return;
           var token = ++state.cancelToken;
+          var single = indices.length === 1;
+          var opener = single ? thumbEls[indices[0]].btn : mainBtn;
           state.capturing = true;
+          state.before = state.photos.slice();
           updateMainBtn(); refreshThumbs();
           setStatus("");
+          poseText.textContent = POSES[indices[0]];
+          cancelBtn.focus({ preventScroll: true });
 
-          var chain = Promise.resolve();
+          var chain = showStage();
           indices.forEach(function (idx, step) {
             chain = chain.then(function () {
               if (token !== state.cancelToken) return;
@@ -1125,13 +1214,14 @@
             state.capturing = false;
             if (filledCount() === 4) {
               poseText.textContent = "Pronto!";
-              setStatus("Tirinha pronta. Para refazer uma foto só, toque nela aqui embaixo.");
+              setStatus(single ? "Foto " + (indices[0] + 1) + " refeita." : "Tirinha pronta. Para refazer uma foto só, toque nela aqui embaixo.");
             } else {
               poseText.textContent = IDLE_POSE;
               setStatus("Uma das fotos falhou. Tente de novo.", true);
             }
             refreshAll(); updateMainBtn();
-            if (indices.length > 1 && filledCount() === 4) revealStrip();
+            keepFocus(opener);
+            if (filledCount() === 4) showResult(!single);
           });
         }
 
@@ -1160,10 +1250,21 @@
 
         clearBtn.addEventListener("click", function () {
           if (state.capturing) return;
+          state.before = state.photos;
           state.photos = [null, null, null, null];
-          setStatus("Fotos apagadas. Comece de novo quando quiser.");
+          setStatus("Fotos apagadas.");
           poseText.textContent = IDLE_POSE;
           refreshAll(); updateMainBtn();
+          keepFocus(undoBtn);
+        });
+
+        undoBtn.addEventListener("click", function () {
+          if (state.capturing || !state.before) return;
+          state.photos = state.before;
+          state.before = null;
+          setStatus("Fotos anteriores de volta.");
+          refreshAll(); updateMainBtn();
+          keepFocus(mainBtn);
         });
 
         cancelBtn.addEventListener("click", function () {
@@ -1171,6 +1272,7 @@
           poseText.textContent = "Contagem parada";
           setStatus("Contagem parada. As fotos já tiradas foram mantidas.");
           refreshAll(); updateMainBtn();
+          keepFocus(mainBtn);
         });
 
         /* ---------- upload fallback ---------- */
@@ -1195,6 +1297,7 @@
           var files = Array.prototype.slice.call(fileInput.files || []);
           fileInput.value = "";
           if (!files.length) return;
+          state.before = state.photos.slice();
           if (filledCount() === 4) state.photos = [null, null, null, null];
           var emptySlots = [];
           state.photos.forEach(function (p, i) { if (!p) emptySlots.push(i); });
@@ -1230,7 +1333,7 @@
               setStatus("Arquivos que não abriram: " + bad + ". Envie em JPG ou PNG.", true);
             }
             refreshAll(); updateMainBtn();
-            if (ok > 0 && filledCount() === 4) revealStrip();
+            if (ok > 0 && filledCount() === 4) showResult(true);
           }
         });
 
