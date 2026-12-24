@@ -50,7 +50,8 @@
 
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
-      html { -webkit-text-size-adjust: 100%; }
+      /* overscroll: no celular, puxar a página no topo recarregava e apagava as fotos. */
+      html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; }
       body {
         margin: 0; min-height: 100dvh;
         font-family: "DM Sans", system-ui, -apple-system, sans-serif;
