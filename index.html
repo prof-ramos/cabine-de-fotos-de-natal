@@ -84,7 +84,7 @@
         padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 10px;
         display: flex; flex-direction: column; min-height: 100svh;
       }
-      .gabinete:has(.stage:not(.live)), .pronta .gabinete { min-height: 0; }
+      .desligada .gabinete, .pronta .gabinete { min-height: 0; }
       #garland { position: absolute; top: 0; width: 100%; z-index: 3; pointer-events: none; }
       .live #garland { display: none; }
       h1 {
@@ -96,10 +96,10 @@
       .privacidade { order: 2; margin: 4px 0 8px; font-size: 0.875rem; text-align: center; color: var(--no-gabinete); }
       .recolhida .moldura { display: none; }
       .recolhida .console { margin: 0; }
-      .gabinete:not(:has(.live)) .console { grid-template-columns: 1fr 1fr; justify-items: center; }
-      .gabinete:not(:has(.live)) .lado.dir { display: none; }
-      .gabinete:not(:has(.live)) #uploadBtn { flex-basis: auto; max-width: 112px; }
-      .gabinete:not(:has(.live)) .lado { justify-content: center; }
+      .desligada .console { grid-template-columns: 1fr 1fr; justify-items: center; }
+      .desligada .lado.dir { display: none; }
+      .desligada #uploadBtn { flex-basis: auto; max-width: 112px; }
+      .desligada .lado { justify-content: center; }
       .moldura { display: grid; grid-template-columns: 6px minmax(0, 1fr) 6px; gap: 5px; }
       .painel-luz { border-radius: 3px; background: #3b5f57; transition: background-color 0.5s, box-shadow 0.5s; }
       .moldura:has(.live) .painel-luz { background: var(--luz); box-shadow: 0 0 30px rgba(255, 241, 201, 0.55); }
@@ -191,7 +191,7 @@
       .disparador:disabled .bolacha { background: var(--gabinete-2); }
       .pronta #mainBtn .bolacha, .sem-camera #mainBtn .bolacha { background: var(--gabinete-2); box-shadow: 0 0 0 2px rgba(228, 243, 238, 0.7); }
       #cancelBtn .bolacha { background: #fff; color: #12302b; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45); }
-      /* Sem câmera, enviar fotos é o caminho. */
+      /* Sem câmera, escolher fotos é o caminho. */
       .sem-camera #uploadBtn { background: var(--cortina); color: #fff; font-weight: 600; flex: 0 1 110px; padding: 10px 6px; }
 
       @media (min-width: 601px), (orientation: landscape) and (max-height: 500px) {
@@ -322,6 +322,10 @@
       @media (max-width: 420px) {
         #swatches, .em-grade #swatches { grid-template-columns: repeat(2, minmax(0, 76px)); gap: 14px; }
       }
+      @media (max-width: 360px) {
+        .ferramenta { flex-basis: 52px; padding: 8px 0; font-size: 0.75rem; }
+        .disparador { width: 88px; font-size: 0.8125rem; }
+      }
 
       /* ---- Tablet: a cabine volta a ser um gabinete na parede ---- */
       @media (min-width: 601px) {
@@ -411,9 +415,9 @@
         #filterPills { grid-template-columns: repeat(5, 1fr); max-width: 460px; }
         .em-grade .oficina { grid-template-columns: max(110px, 100dvh - 205px) minmax(0, 1fr); grid-template-areas: "visor visor" "tira opcoes" "saida saida"; }
         #expandBtn { font-size: 0.8125rem; padding: 4px 0; margin-top: 8px; }
-        .gabinete:not(:has(.live)) .console { grid-template-columns: 1fr; }
-        .gabinete:not(:has(.live)) .lado.esq { width: 100%; }
-        .gabinete:not(:has(.live)) .disparador { grid-column: 1; }
+        .desligada .console { grid-template-columns: 1fr; }
+        .desligada .lado.esq { width: 100%; }
+        .desligada .disparador { grid-column: 1; }
         .pronta .saida { padding: 8px 12px; }
         .pronta .saida p { margin-top: 4px; }
       }
@@ -462,7 +466,6 @@
                 <button type="button" class="ferramenta" id="uploadBtn" aria-describedby="privacyNote"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.2"/></svg><span id="galleryLabel">Escolher da galeria</span></button>
                 <button type="button" class="ferramenta" id="clearBtn" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Limpar fotos</button>
                 <input type="file" id="fileInput" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1" />
-                <input type="file" id="replaceInput" accept="image/*" hidden aria-hidden="true" tabindex="-1" />
               </div>
               <button type="button" class="disparador" id="mainBtn" aria-describedby="privacyNote"><span class="bolacha"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.4"/></svg></span><span id="mainLabel">Ligar a câmera</span></button>
               <button type="button" class="disparador" id="cancelBtn" hidden><span class="bolacha"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor"/></svg></span>Parar contagem</button>
@@ -660,7 +663,9 @@
           starting: false,
           blocked: null, // [título, saída] quando a câmera não abre
           before: null, // fotos antes da última troca, para "Desfazer"
-          importId: 0,
+          target: null, // posição que a próxima foto da galeria vai trocar
+          importId: 0, // importação atual; as anteriores são descartadas
+          cameraRequest: 0, // pedido de câmera atual; os anteriores são descartados
           importing: false,
           captureNumber: 0,
           cancelToken: 0
@@ -697,7 +702,6 @@
         var clearBtn = document.getElementById("clearBtn");
         var cancelBtn = document.getElementById("cancelBtn");
         var fileInput = document.getElementById("fileInput");
-        var replaceInput = document.getElementById("replaceInput");
         var thumbsBox = document.getElementById("thumbs");
         var stripCanvas = document.getElementById("stripCanvas");
         var expandBtn = document.getElementById("expandBtn");
@@ -714,9 +718,7 @@
           return state.photos.filter(Boolean).length;
         }
         function emptySlots() {
-          var slots = [];
-          state.photos.forEach(function (photo, i) { if (!photo) slots.push(i); });
-          return slots;
+          return [0, 1, 2, 3].filter(function (i) { return !state.photos[i]; });
         }
 
         /* ---------- thumbnails ---------- */
@@ -740,10 +742,9 @@
               if (state.photos[idx] && state.stream) {
                 captureSequence([idx]);
               } else if (!state.photos[idx]) {
-                setStatus("Use a câmera ou escolha fotos da galeria para preencher os espaços vazios.");
+                setStatus("Ligue a câmera ou escolha fotos da galeria para preencher o espaço " + (idx + 1) + ".");
               } else {
-                replacement = { index: idx, id: invalidateImport() };
-                replaceInput.click();
+                pickPhotos(idx);
               }
             });
             thumbsBox.appendChild(b);
@@ -1038,7 +1039,7 @@
           return (state.layout === "tirinha" ? "Tirinha vertical" : "Grade 2 × 2") +
             ", modelo " + state.template.name + ", filtro " + state.filter.name +
             ". Enfeites: " + (ornaments.join(", ") || "nenhum") +
-            ". Fotos em ordem: " + order.join(", ") +
+            ", " + filledCount() + " de 4 fotos. Fotos em ordem: " + order.join(", ") +
             ". Título: " + (titleInput.value.trim() || "Feliz Natal!") +
             (subtitleInput.value.trim() ? ". Assinatura: " + subtitleInput.value.trim() : "");
         }
@@ -1065,6 +1066,7 @@
         function renderStrip() {
           downloadStatus.textContent = "";
           var isStrip = state.layout === "tirinha";
+          cancelAnimationFrame(renderStrip.frame);
           stripCanvas.classList.toggle("grade", !isStrip);
           document.body.classList.toggle("em-grade", !isStrip);
           paint(stripCanvas, state.template, isStrip, 1);
@@ -1072,6 +1074,12 @@
           if (previewDialog.open) updateLargePreview();
           clearTimeout(renderStrip.timer);
           renderStrip.timer = setTimeout(renderChoices, 60);
+        }
+
+        /* Digitando, no máximo um desenho por quadro. */
+        function scheduleStrip() {
+          cancelAnimationFrame(renderStrip.frame);
+          renderStrip.frame = requestAnimationFrame(renderStrip);
         }
 
         /* Modelos e filtros aparecem com as fotos da pessoa; antes disso, com uma cena de exemplo. */
@@ -1178,8 +1186,8 @@
           });
         });
 
-        titleInput.addEventListener("input", renderStrip);
-        subtitleInput.addEventListener("input", renderStrip);
+        titleInput.addEventListener("input", scheduleStrip);
+        subtitleInput.addEventListener("input", scheduleStrip);
 
         /* ---------- sound (soft beeps + shutter) ---------- */
         var audioCtx = null;
@@ -1198,31 +1206,28 @@
         }
 
         /* ---------- camera ---------- */
-        function captureLabel() {
-          var remaining = 4 - filledCount();
-          if (!remaining) return "Refazer as 4 fotos";
-          if (remaining === 4) return "Tirar as 4 fotos";
-          if (remaining === 1) return "Tirar a última foto";
-          return "Tirar as " + remaining + " fotos restantes";
-        }
-
         function updateMainBtn() {
-          var full = filledCount() === 4, busy = state.capturing;
+          var missing = emptySlots().length, full = !missing, busy = state.capturing;
           mainLabel.textContent = state.starting ? "Ligando a câmera…"
             : state.blocked ? "Tentar de novo"
             : !state.stream ? "Ligar a câmera"
-            : captureLabel();
+            : full ? "Refazer as 4 fotos"
+            : missing === 1 ? "Tirar a última foto"
+            : missing < 4 ? "Tirar as " + missing + " fotos restantes" : "Tirar as 4 fotos";
           mainBtn.disabled = state.starting;
           mainBtn.hidden = busy;
           cancelBtn.hidden = !busy;
           uploadBtn.hidden = busy;
           /* só quando uma foto que existia foi trocada ou apagada */
           undoBtn.hidden = busy || !state.before || !state.before.some(function (p, i) { return p && p !== state.photos[i]; });
-          flipBtn.hidden = stopBtn.hidden = busy || !state.stream;
+          flipBtn.hidden = busy || !state.stream;
+          stopBtn.hidden = busy || !(state.stream || state.starting);
           clearBtn.hidden = busy || filledCount() === 0;
           document.body.classList.toggle("sem-camera", !!state.blocked && !full);
           galleryLabel.textContent = full ? "Trocar as 4" : "Escolher da galeria";
-          document.body.classList.toggle("recolhida", full && !state.stream && !state.starting);
+          var off = !state.stream && !state.starting;
+          document.body.classList.toggle("desligada", off);
+          document.body.classList.toggle("recolhida", full && off);
           emptyTitle.textContent = state.blocked ? state.blocked[0] : "Junte todo mundo";
           emptyText.textContent = state.blocked ? state.blocked[1]
             : "Quatro fotos seguidas, com contagem e uma dica para cada pose.";
@@ -1273,18 +1278,25 @@
           stage.classList.remove("live");
         }
 
-        function openStream(facing) {
+        function openStream(facing, request) {
           return navigator.mediaDevices.getUserMedia({
             video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } },
             audio: false
           }).then(function (stream) {
+            /* desligaram ou pediram outra câmera enquanto esta abria */
+            if (request !== state.cameraRequest) {
+              stream.getTracks().forEach(function (tr) { tr.stop(); });
+              return;
+            }
+            var track = stream.getVideoTracks()[0];
+            /* vale a lente que o aparelho entregou, não a que foi pedida */
+            state.facing = (track.getSettings && track.getSettings().facingMode) || facing;
             state.stream = stream;
-            state.facing = facing;
             video.srcObject = stream;
-            video.classList.toggle("mirror", facing === "user");
+            video.classList.toggle("mirror", state.facing === "user");
             stage.classList.add("live");
             poseText.textContent = IDLE_POSE;
-            stream.getVideoTracks()[0].addEventListener("ended", function () {
+            track.addEventListener("ended", function () {
               if (state.stream !== stream) return;
               abortSequence();
               stopStream();
@@ -1322,16 +1334,21 @@
           refreshAll(); updateMainBtn();
           showStage();
           setStatus(previous ? "Virando a câmera…" : "Autorize o uso da câmera quando o navegador pedir.");
-          openStream(facing).then(function () {
-            setStatus("Câmera ligada. Enquadre todo mundo e toque em “" + captureLabel() + "”.");
+          var request = ++state.cameraRequest;
+          function current() { return request === state.cameraRequest; }
+          openStream(facing, request).then(function () {
+            return true;
           }, function (err) {
+            if (!current()) return;
             if (!previous) { cameraFailed(err); return; }
-            return openStream(previous).then(function () {
-              setStatus("Não deu para virar. A câmera anterior continua ligada.", true);
-            }, cameraFailed);
-          }).then(function () {
+            return openStream(previous, request).then(function () {
+              if (current()) setStatus("Não deu para virar. A câmera anterior continua ligada.", true);
+            }, function (err2) { if (current()) cameraFailed(err2); });
+          }).then(function (opened) {
+            if (!current()) return;
             state.starting = false;
             refreshAll(); updateMainBtn();
+            if (opened) setStatus("Câmera ligada. Enquadre todo mundo e toque em “" + mainLabel.textContent + "”.");
             keepFocus(mainBtn);
           });
         }
@@ -1431,6 +1448,13 @@
             refreshAll(); updateMainBtn();
             keepFocus(opener);
             if (filledCount() === 4 && captured === indices.length) showResult(!retake);
+          }).catch(function () {
+            if (token !== state.cancelToken) return;
+            abortSequence();
+            poseText.textContent = IDLE_POSE;
+            setStatus("Não deu para fotografar. Tente de novo ou desligue e ligue a câmera.", true);
+            refreshAll(); updateMainBtn();
+            keepFocus(mainBtn);
           });
         }
 
@@ -1439,6 +1463,7 @@
           if (!state.stream) {
             startCamera(state.facing);
           } else {
+            /* completa só o que falta; com a tirinha cheia, refaz tudo */
             var slots = emptySlots();
             captureSequence(slots.length ? slots : [0, 1, 2, 3]);
           }
@@ -1451,6 +1476,8 @@
 
         stopBtn.addEventListener("click", function () {
           abortSequence();
+          state.cameraRequest++;
+          state.starting = false;
           stopStream();
           setStatus(filledCount() === 4
             ? "Câmera desligada. Sua tirinha continua pronta para baixar."
@@ -1487,7 +1514,7 @@
           keepFocus(mainBtn);
         });
 
-        /* ---------- upload fallback ---------- */
+        /* ---------- galeria ---------- */
         function imageToPhotoCanvas(img) {
           var iw = img.naturalWidth || img.width;
           var ih = img.naturalHeight || img.height;
@@ -1501,22 +1528,23 @@
           return c;
         }
 
-        async function readPhoto(file) {
-          var url = URL.createObjectURL(file);
-          try {
-            var image = new Image();
-            image.src = url;
-            await image.decode();
-            var photo = imageToPhotoCanvas(image);
-            photo.photoLabel = file.name;
-            return photo;
-          } finally {
-            URL.revokeObjectURL(url);
-          }
+        /* Sem posição, completa ou troca a tirinha toda; com posição, troca só aquela foto. */
+        function pickPhotos(idx) {
+          invalidateImport();
+          state.target = idx;
+          fileInput.multiple = idx === null;
+          fileInput.click();
         }
+        uploadBtn.addEventListener("click", function () { pickPhotos(null); });
 
-        /* Uma nova escolha, captura, limpeza ou restauração invalida leituras pendentes.
-           Só substituímos as fotos e o histórico quando todo o lote já abriu. */
+        fileInput.addEventListener("cancel", function () {
+          var target = state.target;
+          state.target = null;
+          fileInput.multiple = true;
+          setStatus("Seleção cancelada. Suas fotos foram mantidas.");
+          keepFocus(target === null ? uploadBtn : thumbEls[target].btn);
+        });
+
         function invalidateImport() {
           if (state.importing) {
             state.importing = false;
@@ -1525,87 +1553,72 @@
           return ++state.importId;
         }
 
-        async function importPhotos(input, index) {
-          var files = Array.from(input.files);
-          input.value = "";
+        function readPhoto(file) {
+          return new Promise(function (resolve, reject) {
+            var url = URL.createObjectURL(file), img = new Image();
+            function done(fn, value) { URL.revokeObjectURL(url); fn(value); }
+            img.onload = function () {
+              try {
+                var photo = imageToPhotoCanvas(img);
+                photo.photoLabel = file.name;
+                done(resolve, photo);
+              } catch (e) { done(reject, e); }
+            };
+            img.onerror = function () { done(reject, new Error("Imagem inválida")); };
+            img.src = url;
+          });
+        }
+
+        /* A tirinha só muda depois que todas as fotos escolhidas abriram. */
+        fileInput.addEventListener("change", function () {
+          var files = Array.prototype.slice.call(fileInput.files || []);
+          var target = state.target;
+          state.target = null;
+          fileInput.value = "";
+          fileInput.multiple = true;
           if (!files.length || state.capturing) return;
           var id = invalidateImport();
-          var single = index !== undefined;
-          var slots = single ? [index] : emptySlots();
+          var slots = target !== null ? [target] : emptySlots();
           if (!slots.length) {
             if (files.length !== 4) {
-              setStatus(state.stream
-                ? "Escolha quatro fotos juntas. Para trocar só uma pela galeria, desligue a câmera e toque na miniatura."
-                : "Escolha quatro fotos juntas ou toque na miniatura para trocar só uma.", true);
+              setStatus("Para trocar todas, escolha 4 fotos juntas. Para trocar uma só, " + (state.stream ? "desligue a câmera e toque nela." : "toque nela."), true);
               return;
             }
             slots = [0, 1, 2, 3];
           }
           if (files.length > slots.length) {
-            setStatus("Escolha apenas as fotos que faltam para completar a montagem.", true);
+            setStatus(slots.length === 1 ? "Escolha só 1 foto." : "Escolha no máximo " + slots.length + " fotos.", true);
             return;
           }
-
+          var photos = [];
           state.importing = true;
           refreshDownloads();
-          setStatus("Carregando suas fotos…");
-          var photos;
-          try {
-            photos = await Promise.all(files.map(readPhoto));
-          } catch (error) {
-            if (id === state.importId) {
-              state.importing = false;
-              refreshDownloads();
-              setStatus("Não foi possível abrir a seleção. Tente usar JPG ou PNG.", true);
-            }
-            return;
-          }
-          if (id !== state.importId) return;
-          state.importing = false;
-          state.before = state.photos.slice();
-          photos.forEach(function (photo, i) { state.photos[slots[i]] = photo; });
-
-          var missing = 4 - filledCount();
-          if (single) {
-            setStatus("Foto " + (index + 1) + " trocada.");
-          } else if (missing) {
-            setStatus((missing === 1 ? "Falta uma foto" : "Faltam " + missing + " fotos") + ". Use a galeria ou a câmera.");
-          } else {
-            setStatus("Montagem pronta. Escolha o modelo e escreva o recado.");
-          }
-          refreshAll(); updateMainBtn();
-          if (!missing) showResult(!single);
-        }
-
-        var replacement = null;
-        replaceInput.addEventListener("cancel", function () {
-          if (replacement && replacement.id === state.importId) {
-            setStatus("Troca cancelada. Suas fotos foram mantidas.");
-            keepFocus(thumbEls[replacement.index].btn);
-          }
-          replacement = null;
-        });
-        replaceInput.addEventListener("change", function () {
-          var target = replacement;
-          replacement = null;
-          if (!target || target.id !== state.importId) {
-            replaceInput.value = "";
-            return;
-          }
-          keepFocus(thumbEls[target.index].btn);
-          importPhotos(replaceInput, target.index);
-        });
-        uploadBtn.addEventListener("click", function () {
-          invalidateImport();
-          replacement = null;
-          fileInput.click();
-        });
-        fileInput.addEventListener("cancel", function () {
-          setStatus("Seleção cancelada.");
-          keepFocus(uploadBtn);
-        });
-        fileInput.addEventListener("change", function () {
-          importPhotos(fileInput);
+          setStatus(files.length === 1 ? "Abrindo a foto…" : "Abrindo as fotos…");
+          /* uma por vez: fotos grandes juntas esgotam a memória do celular */
+          files.reduce(function (chain, file) {
+            return chain.then(function () {
+              if (id !== state.importId) return;
+              return readPhoto(file).then(function (photo) { photos.push(photo); });
+            });
+          }, Promise.resolve()).then(function () {
+            if (id !== state.importId) return;
+            state.importing = false;
+            state.before = state.photos.slice();
+            var next = state.photos.slice();
+            photos.forEach(function (photo, i) { next[slots[i]] = photo; });
+            state.photos = next;
+            var missing = emptySlots().length;
+            setStatus(target !== null ? "Foto " + (target + 1) + " trocada."
+              : !missing ? "Montagem pronta. Escolha o modelo e escreva o recado."
+              : "Fotos que faltam: " + missing + ". Escolha mais ou ligue a câmera.");
+            refreshAll(); updateMainBtn();
+            if (!missing) showResult(target === null);
+          }, function () {
+            if (id !== state.importId) return;
+            state.importing = false;
+            refreshDownloads();
+            setStatus((files.length === 1 ? "Essa foto não abriu." : "Uma das fotos não abriu.") + " Nada mudou na tirinha. Tente com JPG ou PNG.", true);
+          });
         });
 
         /* ---------- downloads ---------- */

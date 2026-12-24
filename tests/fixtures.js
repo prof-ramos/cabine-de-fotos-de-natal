@@ -47,14 +47,14 @@ async function photoFiles(page) {
   }));
 }
 
-async function importPhotos(page) {
+async function importPhotos(page, count = 4) {
   const files = await photoFiles(page);
   const waiting = page.waitForEvent("filechooser");
   await page.locator("#uploadBtn").click();
   const chooser = await waiting;
   expect(chooser.isMultiple()).toBe(true);
-  await chooser.setFiles(files);
-  await expect(page.locator(".thumb.filled")).toHaveCount(4);
+  await chooser.setFiles(files.slice(0, count));
+  await expect(page.locator(".thumb.filled")).toHaveCount(count);
 }
 
 function colors(page) {

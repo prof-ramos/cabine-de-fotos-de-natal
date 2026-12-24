@@ -86,9 +86,14 @@ test("a prévia acompanha a edição em telas estreitas e deitadas", async ({ pa
 
 test("refazer bloqueia a ampliação e os downloads até parar a contagem", { tag: "@camera" }, async ({ page }) => {
   await importPhotos(page);
+  const action = page.locator(".thumb .redo").first();
+  await expect(action).toBeVisible();
+  await expect(action).toHaveText("Trocar");
   await page.setViewportSize({ width: 640, height: 360 });
   await page.locator("#mainBtn").click();
   await expect(page.locator("#stage.live")).toBeVisible();
+  await expect(action).toBeVisible();
+  await expect(action).toHaveText("Refazer");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(640);
   expect((await page.locator(".thumb").first().boundingBox()).width).toBeGreaterThanOrEqual(44);
   await page.locator("#mainBtn").click();
