@@ -276,8 +276,6 @@
         .recado input { padding: 8px 10px; }
       }
 
-      footer { margin-top: 40px; color: var(--ink-soft); font-size: 0.8125rem; text-align: center; }
-      footer a { color: inherit; text-underline-offset: 2px; }
 
       /* ---- Tablet e celular: a cabine em cima, tirinha ao lado das opções ---- */
       @media (max-width: 1099px) {
@@ -372,7 +370,7 @@
 
       @media print {
         body { background: #fff; }
-        .visor, .opcoes, .saida, .fenda, footer { display: none !important; }
+        .visor, .opcoes, .saida, .fenda { display: none !important; }
         .oficina { display: block; }
         .tira-col, .tira { position: static; }
         #stripCanvas, #stripCanvas.grade { width: auto; max-width: 100%; max-height: 96vh; box-shadow: none; margin: 0 auto; }
@@ -479,9 +477,6 @@
         </section>
       </main>
 
-      <footer>
-        Visual anterior revisado com <a href="https://github.com/heydamir/unslop">unslop</a>, de Damir Sokolovsky (CC BY 4.0)
-      </footer>
     </div>
 
     <script>
