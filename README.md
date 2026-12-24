@@ -6,18 +6,28 @@ Cabine de fotos de Natal que roda inteiramente no navegador, sem login: as fotos
 
 ## Como usar
 
-1. Abra https://cabine.proframos.com no celular ou no computador e libere a câmera.
-2. Junte todo mundo na frente da tela: são 4 fotos seguidas, com contagem regressiva, flash e dica de pose em cada uma. Dá para virar a câmera e refazer uma foto só tocando nela.
-3. Escolha o modelo da tirinha (Clássica, Pinheiro, Noite dourada ou Neve), o formato (tirinha ou grade 2×2), um dos 5 filtros, os enfeites (luzinhas, neve, azevinho) e escreva título e assinatura.
-4. Baixe a tirinha em PNG ou a folha 10×15 com duas tirinhas para imprimir e recortar.
+1. Abra https://cabine.proframos.com e toque em **Ligar a câmera** ou **Escolher da galeria**.
+2. Complete quatro fotos. A câmera dá uma dica de pose e faz uma contagem regressiva antes de cada foto. Se já houver fotos da galeria ou você tiver parado a sequência, a câmera preenche apenas as vagas restantes.
+3. Escolha o modelo, o formato, o filtro e os enfeites. Escreva o título e a assinatura. Use **Ampliar** para conferir a montagem.
+4. Use **Baixar PNG** para salvar a tirinha ou a grade 2 × 2. No formato **Tirinha**, também dá para baixar a folha 10 × 15 com duas cópias e uma linha de corte.
 
-Sem câmera, dá para enviar 4 fotos da galeria. No iPhone, ao escolher pelo app Arquivos, a ordem das fotos pode mudar.
+### Como trocar as fotos
+
+- Com a câmera desligada, toque em **Trocar** na miniatura e escolha uma imagem da galeria. Com a câmera ligada, **Refazer** inicia a contagem para aquela pose.
+- Para substituir uma montagem completa pela galeria, toque em **Trocar as 4** e selecione quatro imagens juntas. Se um arquivo falhar ou a quantidade não couber, a seleção anterior será mantida.
+- **Desfazer** recupera as fotos anteriores depois de uma troca ou limpeza. No iPhone, confira a ordem das fotos ao selecionar pelo app Arquivos.
 
 > **Atenção:** navegadores só liberam a câmera em contexto seguro (HTTPS ou `localhost`). Abrir o arquivo direto (`file://`) pode bloquear a câmera em alguns aparelhos; nesse caso, sirva a pasta com um servidor local, por exemplo `python3 -m http.server` e acesse `http://localhost:8000`, ou publique em qualquer hospedagem HTTPS.
 
 ## Privacidade
 
 Nenhuma foto é enviada para servidor algum: captura, montagem da tirinha e download acontecem só no navegador. Salve a tirinha antes de fechar ou recarregar a página.
+
+## Testes locais
+
+Use `npm ci`, `npx playwright install chromium` e `npm test`. Se a porta 8000 estiver ocupada, use `CABINE_PORT=8044 npm test`. A suíte usa fotos sintéticas e câmera simulada no Chromium, em computador e celular. A folha é verificada no PNG, sem acionar impressora.
+
+Para repetir os cenários que dispensam câmera simulada em WebKit móvel, use `npx playwright install webkit` e `CABINE_WEBKIT=1 npm test`.
 
 ## Publicação
 

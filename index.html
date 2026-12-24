@@ -77,8 +77,6 @@
       .visor { grid-area: visor; min-width: 0; margin: 0 -16px; }
       .opcoes { grid-area: opcoes; min-width: 0; }
       .tira-col { display: contents; }
-      /* A grade precisa de largura: sobe para a linha inteira. */
-      .em-grade .oficina { grid-template-areas: "visor visor" "tira tira" "opcoes opcoes" "saida saida"; }
 
       /* ---- Gabinete ---- */
       .gabinete {
@@ -86,14 +84,22 @@
         padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 10px;
         display: flex; flex-direction: column; min-height: 100svh;
       }
-      /* Com a tirinha pronta, a barra de download divide a tela com a cabine. */
-      .pronta .gabinete { min-height: 0; }
+      .gabinete:has(.stage:not(.live)), .pronta .gabinete { min-height: 0; }
+      #garland { position: absolute; top: 0; width: 100%; z-index: 3; pointer-events: none; }
+      .live #garland { display: none; }
       h1 {
         margin: 0 0 8px; padding: 12px 10px 10px; border-radius: 12px;
         background: var(--luz); color: #12302b; text-align: center; text-wrap: balance;
         font-family: var(--letreiro); font-weight: 800; font-stretch: 112%;
         font-size: clamp(1.0625rem, 5.4vw, 1.375rem); line-height: 1.1; letter-spacing: -0.015em;
       }
+      .privacidade { order: 2; margin: 4px 0 8px; font-size: 0.875rem; text-align: center; color: var(--no-gabinete); }
+      .recolhida .moldura { display: none; }
+      .recolhida .console { margin: 0; }
+      .gabinete:not(:has(.live)) .console { grid-template-columns: 1fr 1fr; justify-items: center; }
+      .gabinete:not(:has(.live)) .lado.dir { display: none; }
+      .gabinete:not(:has(.live)) #uploadBtn { flex-basis: auto; max-width: 112px; }
+      .gabinete:not(:has(.live)) .lado { justify-content: center; }
       .moldura { display: grid; grid-template-columns: 6px minmax(0, 1fr) 6px; gap: 5px; }
       .painel-luz { border-radius: 3px; background: #3b5f57; transition: background-color 0.5s, box-shadow 0.5s; }
       .moldura:has(.live) .painel-luz { background: var(--luz); box-shadow: 0 0 30px rgba(255, 241, 201, 0.55); }
@@ -188,6 +194,9 @@
       /* Sem câmera, enviar fotos é o caminho. */
       .sem-camera #uploadBtn { background: var(--cortina); color: #fff; font-weight: 600; flex: 0 1 110px; padding: 10px 6px; }
 
+      @media (min-width: 601px), (orientation: landscape) and (max-height: 500px) {
+        .privacidade { order: 0; }
+      }
       .rolo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 4px; }
       .rolo .aviso { order: -1; padding: 0 8px; }
       .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -201,7 +210,7 @@
       .thumb .num { font-family: var(--letreiro); font-weight: 800; font-size: 1.125rem; }
       .thumb.filled .num { display: none; }
       .thumb .redo {
-        position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; border-radius: 50%;
+        position: absolute; inset: auto 0 0; padding: 2px; font-size: 0.75rem; line-height: 1.2;
         display: none; place-items: center; background: rgba(7, 18, 15, 0.85); color: #fff;
       }
       .thumb.retakable { cursor: pointer; }
@@ -214,7 +223,22 @@
 
       /* ---- A tirinha sai pela fenda ---- */
       .tira { grid-area: tira; position: sticky; top: 16px; scroll-margin-top: 16px; }
-      .em-grade .tira { position: static; width: min(100%, 480px); margin: 0 auto; padding: 0 6px; }
+      #expandBtn { width: 100%; margin-top: 14px; background: var(--claro); min-height: 44px; padding: 6px; }
+      #previewDialog {
+        border: 0; padding: 14px; border-radius: 16px; background: var(--parede);
+        max-width: 96vw; max-height: 96dvh;
+      }
+      #previewDialog::backdrop { background: rgba(7, 18, 15, 0.84); }
+      #largePreview { display: block; margin: auto; max-width: 85vw; max-height: calc(90dvh - 90px); }
+      #previewDialog button { width: 100%; margin-top: 12px; }
+      @media (max-width: 1099px) {
+        .tira { width: 100%; }
+        .tira #stripCanvas {
+          width: auto; max-width: 100%; margin: auto;
+          max-height: max(84px, 100dvh - 98px - var(--altura-saida, 145px));
+        }
+        .pronta :is(button, input) { scroll-margin-bottom: calc(var(--altura-saida, 145px) + 12px); }
+      }
       .fenda { height: 12px; border-radius: 8px; background: var(--gabinete); margin: 0 -6px; }
       .queda { margin-top: -6px; clip-path: inset(0 -40px -60px -40px); }
       #stripCanvas {
@@ -226,6 +250,7 @@
       .saida { grid-area: saida; }
       .saida .botoes { display: grid; gap: 8px; }
       .saida p { margin: 10px 0 0; color: var(--ink-soft); font-size: 0.875rem; line-height: 1.4; }
+      #downloadStatus:empty { margin: 0; }
       .nao-quebra { white-space: nowrap; }
       .pronta #downloadBtn { background: var(--cortina); color: #fff; }
 
@@ -239,7 +264,7 @@
         .pronta .saida .botoes { grid-template-columns: 1fr 1fr; max-width: 640px; margin: 0 auto; }
         .pronta .saida button { padding: 8px; font-size: 0.9375rem; line-height: 1.2; }
         .pronta .saida p { margin-top: 6px; font-size: 0.8125rem; text-align: center; }
-        .pronta .wrap { padding-bottom: 130px; }
+        .pronta .opcoes { padding-bottom: var(--altura-saida, 145px); }
         .fotografando .saida { display: none; }
       }
 
@@ -251,11 +276,10 @@
       #swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       #swatches .escolha { font-size: 0.75rem; }
       #filterPills { grid-template-columns: repeat(3, 1fr); }
-      .em-grade #filterPills { grid-template-columns: repeat(5, 1fr); }
-      .em-grade #swatches { max-width: 300px; }
+
       .escolha {
         flex-direction: column; justify-content: flex-start; gap: 7px; padding: 0; min-height: 0;
-        background: transparent; font-size: 0.8125rem; font-weight: 500; line-height: 1.15; border-radius: 4px;
+        overflow-wrap: anywhere; background: transparent; font-size: 0.8125rem; font-weight: 500; line-height: 1.15; border-radius: 4px;
       }
       .escolha canvas { display: block; width: 100%; height: auto; border-radius: 3px; }
       .escolha[aria-pressed="true"] { font-weight: 700; }
@@ -269,6 +293,7 @@
       /* Liga e desliga à vontade: cada um com sua caixinha. */
       .marcas { display: flex; flex-wrap: wrap; gap: 0 18px; }
       .marca { background: transparent; padding: 0; min-height: 44px; font-size: 0.9375rem; font-weight: 500; }
+      .marca canvas { width: 48px; height: 24px; border-radius: 5px; }
       .marca .caixa {
         width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line);
         display: grid; place-items: center; color: transparent;
@@ -294,8 +319,8 @@
       @media (max-width: 600px) {
         .pronta h1 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
       }
-      @media (max-width: 360px) {
-        #swatches, .em-grade #swatches { grid-template-columns: repeat(2, 56px); gap: 14px 24px; }
+      @media (max-width: 420px) {
+        #swatches, .em-grade #swatches { grid-template-columns: repeat(2, minmax(0, 76px)); gap: 14px; }
       }
 
       /* ---- Tablet: a cabine volta a ser um gabinete na parede ---- */
@@ -318,23 +343,27 @@
         .rolo .aviso { order: 0; padding: 0; }
         .opcoes { gap: 22px; }
         #filterPills { grid-template-columns: repeat(5, 1fr); }
-        .em-grade #swatches { max-width: none; }
+
         #swatches .escolha { font-size: 0.8125rem; }
       }
 
       /* ---- Desktop: cabine, tirinha e opções na mesma tela, sem rolagem ---- */
       @media (min-width: 1100px) {
-        .oficina, .em-grade .oficina {
+        .recolhida .rolo { grid-template-columns: 1fr; }
+        .recolhida .thumbs { grid-template-columns: 1fr 1fr; gap: 10px; }
+        .recolhida .thumb { width: 100%; }
+
+        .oficina {
           justify-content: center; gap: 40px;
           grid-template-columns: minmax(0, max(520px, calc((100dvh - 312px) * 4 / 3 + 92px))) auto minmax(280px, 320px);
           grid-template-areas: "visor tira opcoes";
         }
         .tira-col { display: block; grid-area: tira; position: sticky; top: 24px; width: 236px; }
         .em-grade .tira-col { width: 300px; }
-        .tira, .em-grade .tira { position: static; width: fit-content; margin: 0 auto; padding: 0; }
+        .tira { position: static; width: fit-content; margin: 0 auto; }
         .fenda { height: 16px; margin: 0 -14px; }
         .queda { margin-top: -8px; }
-        #stripCanvas { width: min(236px, calc(max(440px, 100dvh - 246px) * var(--prop))); }
+        #stripCanvas { width: min(236px, calc(max(440px, 100dvh - 322px) * var(--prop))); }
         #stripCanvas.grade { width: 300px; }
         .saida { margin-top: 22px; }
         .saida p { max-width: 34ch; }
@@ -353,17 +382,20 @@
       }
 
       /* Celular deitado: o visor ocupa a altura da tela e o console fica ao lado. */
-      @media (orientation: landscape) and (max-height: 500px) {
+      @media (orientation: landscape) and (min-width: 560px) and (max-height: 500px) {
         .wrap { padding: 8px 12px 20px; }
-        .oficina { padding: 0; grid-template-columns: calc((100dvh - 92px) * var(--prop)) minmax(0, 1fr); }
+        .oficina { padding: 0; grid-template-columns: max(76px, (100dvh - 92px) * var(--prop)) minmax(0, 1fr); }
         .visor { margin: 0; }
         .gabinete {
           margin: 0; padding: 8px; min-height: 0; border-radius: 16px; display: grid; gap: 0 12px; align-content: start;
-          grid-template-columns: calc((100dvh - 32px) * 4 / 3 + 32px) minmax(0, 1fr); grid-template-rows: auto 1fr;
+          grid-template-columns: min(calc((100dvh - 32px) * 4 / 3 + 32px), 100% - 260px) minmax(0, 1fr); grid-template-rows: auto 1fr;
         }
         h1 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
-        .moldura { grid-row: 1 / -1; align-self: start; grid-template-columns: 8px minmax(0, 1fr) 8px; gap: 8px; }
+        .moldura { grid-row: 1 / 4; align-self: start; grid-template-columns: 8px minmax(0, 1fr) 8px; gap: 8px; }
         .painel-luz { border-radius: 4px; }
+        .privacidade { margin: 0; font-size: 0.8125rem; }
+        .recolhida .gabinete { grid-template-columns: 1fr 1fr; }
+        .recolhida .rolo { grid-column: 2; grid-row: 1 / 3; }
         .console { order: 0; margin: 0; grid-template-columns: 1fr 1fr; gap: 2px; padding: 4px 0 6px; min-height: 0; }
         .disparador { grid-column: 1 / -1; order: -1; justify-self: center; font-size: 0.875rem; gap: 5px; width: auto; }
         .bolacha { width: 56px; height: 56px; }
@@ -377,11 +409,13 @@
         .countdown { font-size: 9rem; }
         #swatches { max-width: 340px; }
         #filterPills { grid-template-columns: repeat(5, 1fr); max-width: 460px; }
-        .em-grade .oficina { grid-template-columns: calc(100dvh - 100px) minmax(0, 1fr); grid-template-areas: "visor visor" "tira opcoes" "saida saida"; }
-        .em-grade .tira { position: sticky; width: auto; margin: 0; padding: 0; }
+        .em-grade .oficina { grid-template-columns: max(110px, 100dvh - 205px) minmax(0, 1fr); grid-template-areas: "visor visor" "tira opcoes" "saida saida"; }
+        #expandBtn { font-size: 0.8125rem; padding: 4px 0; margin-top: 8px; }
+        .gabinete:not(:has(.live)) .console { grid-template-columns: 1fr; }
+        .gabinete:not(:has(.live)) .lado.esq { width: 100%; }
+        .gabinete:not(:has(.live)) .disparador { grid-column: 1; }
         .pronta .saida { padding: 8px 12px; }
-        .pronta .saida p { display: none; }
-        .pronta .wrap { padding-bottom: 80px; }
+        .pronta .saida p { margin-top: 4px; }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -391,7 +425,7 @@
 
       @media print {
         body { background: #fff; }
-        .visor, .opcoes, .saida, .fenda { display: none !important; }
+        .visor, .opcoes, .saida, .fenda, #expandBtn, #previewDialog { display: none !important; }
         .oficina { display: block; }
         .tira-col, .tira { position: static; }
         #stripCanvas, #stripCanvas.grade { width: auto; max-width: 100%; max-height: 96vh; box-shadow: none; margin: 0 auto; }
@@ -403,13 +437,14 @@
       <main class="oficina">
         <section class="visor" aria-label="Câmera">
           <div class="gabinete">
-            <h1>Quatro poses, uma tirinha pra guardar</h1>
+            <h1>Cabine de Natal</h1>
             <div class="moldura">
               <div class="painel-luz" aria-hidden="true"></div>
               <div class="stage" id="stage">
                 <video id="video" playsinline muted autoplay></video>
                 <div class="cortina esq" aria-hidden="true"></div>
                 <div class="cortina dir" aria-hidden="true"></div>
+                <canvas id="garland" width="880" height="104" aria-hidden="true"></canvas>
                 <div class="stage-empty">
                   <div class="big" id="emptyTitle"></div>
                   <p id="emptyText"></p>
@@ -424,17 +459,19 @@
 
             <div class="console">
               <div class="lado esq">
-                <button type="button" class="ferramenta" id="uploadBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.2"/></svg>Enviar fotos</button>
+                <button type="button" class="ferramenta" id="uploadBtn" aria-describedby="privacyNote"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.2"/></svg><span id="galleryLabel">Escolher da galeria</span></button>
                 <button type="button" class="ferramenta" id="clearBtn" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Limpar fotos</button>
                 <input type="file" id="fileInput" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1" />
+                <input type="file" id="replaceInput" accept="image/*" hidden aria-hidden="true" tabindex="-1" />
               </div>
-              <button type="button" class="disparador" id="mainBtn"><span class="bolacha"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.4"/></svg></span><span id="mainLabel">Ligar a câmera</span></button>
+              <button type="button" class="disparador" id="mainBtn" aria-describedby="privacyNote"><span class="bolacha"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.4"/></svg></span><span id="mainLabel">Ligar a câmera</span></button>
               <button type="button" class="disparador" id="cancelBtn" hidden><span class="bolacha"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor"/></svg></span>Parar contagem</button>
               <div class="lado dir">
                 <button type="button" class="ferramenta" id="flipBtn" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4.5L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.5L4 15M4 20v-5h5"/></svg>Virar câmera</button>
                 <button type="button" class="ferramenta" id="stopBtn" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9M6.5 7a8 8 0 1 0 11 0"/></svg>Desligar câmera</button>
               </div>
             </div>
+            <p class="privacidade" id="privacyNote">Suas fotos ficam só neste aparelho.</p>
             <div class="rolo">
               <div class="thumbs" id="thumbs"></div>
               <div class="aviso" id="aviso">
@@ -464,9 +501,9 @@
           <div class="grupo">
             <h2 id="h-enfeites">Enfeites</h2>
             <div class="marcas" role="group" aria-labelledby="h-enfeites">
-              <button type="button" class="marca" id="toggleLights" aria-pressed="true"><span class="caixa" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="m5 13 4.5 4.5L19 7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Luzinhas</button>
-              <button type="button" class="marca" id="toggleSnow" aria-pressed="true"><span class="caixa" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="m5 13 4.5 4.5L19 7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Neve</button>
-              <button type="button" class="marca" id="toggleHolly" aria-pressed="true"><span class="caixa" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="m5 13 4.5 4.5L19 7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Azevinho</button>
+              <button type="button" class="marca" id="toggleLights" aria-pressed="true"><span class="caixa" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="m5 13 4.5 4.5L19 7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><canvas width="240" height="120" aria-hidden="true"></canvas>Luzinhas</button>
+              <button type="button" class="marca" id="toggleSnow" aria-pressed="true"><span class="caixa" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="m5 13 4.5 4.5L19 7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><canvas width="240" height="120" aria-hidden="true"></canvas>Neve</button>
+              <button type="button" class="marca" id="toggleHolly" aria-pressed="true"><span class="caixa" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="m5 13 4.5 4.5L19 7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><canvas width="240" height="120" aria-hidden="true"></canvas>Azevinho</button>
             </div>
           </div>
           <div class="recado">
@@ -487,13 +524,19 @@
             <div class="queda" id="queda">
               <canvas id="stripCanvas" width="880" height="2816" role="img" aria-label="Prévia da tirinha de Natal"></canvas>
             </div>
+            <button type="button" id="expandBtn" aria-haspopup="dialog">Ampliar</button>
           </div>
+          <dialog id="previewDialog" aria-label="Prévia ampliada">
+            <canvas id="largePreview" role="img"></canvas>
+            <form method="dialog"><button type="submit" autofocus>Fechar</button></form>
+          </dialog>
           <div class="saida">
             <div class="botoes">
               <button type="button" id="downloadBtn" disabled>Baixar PNG</button>
-              <button type="button" id="printSheetBtn" disabled><span>Baixar folha <span class="nao-quebra">10 × 15</span></span></button>
+              <button type="button" id="printSheetBtn" aria-describedby="downloadNote" disabled><span>Baixar folha <span class="nao-quebra">10 × 15</span></span></button>
             </div>
             <p id="downloadNote" role="status"></p>
+            <p id="downloadStatus" role="status"></p>
           </div>
         </section>
       </main>
@@ -617,6 +660,9 @@
           starting: false,
           blocked: null, // [título, saída] quando a câmera não abre
           before: null, // fotos antes da última troca, para "Desfazer"
+          importId: 0,
+          importing: false,
+          captureNumber: 0,
           cancelToken: 0
         };
 
@@ -635,6 +681,14 @@
         var emptyText = document.getElementById("emptyText");
         var uploadBtn = document.getElementById("uploadBtn");
         var anuncio = document.getElementById("anuncio");
+        var output = document.querySelector(".saida");
+        /* O aviso pode ocupar mais linhas após baixar ou aumentar o tamanho do texto. */
+        new ResizeObserver(function () {
+          document.body.style.setProperty("--altura-saida", output.offsetHeight + "px");
+        }).observe(output);
+
+        var downloadStatus = document.getElementById("downloadStatus");
+        var galleryLabel = document.getElementById("galleryLabel");
         var downloadNote = document.getElementById("downloadNote");
         var queda = document.getElementById("queda");
         var IDLE_POSE = "Todo mundo aparecendo?";
@@ -643,8 +697,10 @@
         var clearBtn = document.getElementById("clearBtn");
         var cancelBtn = document.getElementById("cancelBtn");
         var fileInput = document.getElementById("fileInput");
+        var replaceInput = document.getElementById("replaceInput");
         var thumbsBox = document.getElementById("thumbs");
         var stripCanvas = document.getElementById("stripCanvas");
+        var expandBtn = document.getElementById("expandBtn");
         var downloadBtn = document.getElementById("downloadBtn");
         var printSheetBtn = document.getElementById("printSheetBtn");
         var titleInput = document.getElementById("titleInput");
@@ -657,6 +713,11 @@
         function filledCount() {
           return state.photos.filter(Boolean).length;
         }
+        function emptySlots() {
+          var slots = [];
+          state.photos.forEach(function (photo, i) { if (!photo) slots.push(i); });
+          return slots;
+        }
 
         /* ---------- thumbnails ---------- */
         var thumbEls = [];
@@ -667,26 +728,26 @@
             b.className = "thumb";
             b.setAttribute("aria-label", "Foto " + (idx + 1) + " (vazia)");
             var c = document.createElement("canvas");
-            c.width = 200; c.height = 150;
+            c.width = 600; c.height = 450;
             var num = document.createElement("span");
             num.className = "num";
             num.textContent = String(idx + 1);
             var redo = document.createElement("span");
             redo.className = "redo";
-            redo.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
             b.appendChild(c); b.appendChild(num); b.appendChild(redo);
             b.addEventListener("click", function () {
               if (state.capturing) return;
               if (state.photos[idx] && state.stream) {
                 captureSequence([idx]);
               } else if (!state.photos[idx]) {
-                setStatus("Ligue a câmera ou envie fotos para preencher o espaço " + (idx + 1) + ".");
+                setStatus("Use a câmera ou escolha fotos da galeria para preencher os espaços vazios.");
               } else {
-                setStatus("Ligue a câmera para refazer esta foto, ou envie outra da galeria.");
+                replacement = { index: idx, id: invalidateImport() };
+                replaceInput.click();
               }
             });
             thumbsBox.appendChild(b);
-            thumbEls.push({ btn: b, canvas: c });
+            thumbEls.push({ btn: b, canvas: c, redo: redo });
           })(t);
         }
 
@@ -694,24 +755,40 @@
           thumbEls.forEach(function (th, i) {
             var p = state.photos[i];
             th.btn.classList.toggle("filled", !!p);
-            th.btn.classList.toggle("retakable", !!p && !!state.stream && !state.capturing);
-            th.btn.setAttribute("aria-label", p ? "Foto " + (i + 1) + (state.stream ? ", refazer" : "") : "Foto " + (i + 1) + " (vazia)");
-            if (p) {
-              var ctx = th.canvas.getContext("2d");
-              ctx.drawImage(filtered(p), 0, 0, 200, 150);
-            }
+            th.btn.disabled = state.capturing || state.starting;
+            th.btn.classList.toggle("retakable", !!p && !th.btn.disabled);
+            th.redo.textContent = state.stream ? "Refazer" : "Trocar";
+            var action = state.stream ? "refazer com a câmera" : "trocar pela galeria";
+            th.btn.setAttribute("aria-label", "Foto " + (i + 1) + (p ? ", " + p.photoLabel + ", " + action : " (vazia)"));
+            var ctx = th.canvas.getContext("2d");
+            ctx.clearRect(0, 0, th.canvas.width, th.canvas.height);
+            if (p) ctx.drawImage(filtered(p), 0, 0, th.canvas.width, th.canvas.height);
           });
           var nextIdx = state.photos.indexOf(null);
           thumbEls.forEach(function (th, i) { th.btn.classList.toggle("next", i === nextIdx); });
-          var done = filledCount() === 4;
-          downloadBtn.disabled = !done;
-          printSheetBtn.disabled = !done || state.layout !== "tirinha";
+          refreshDownloads();
+        }
+
+        function refreshDownloads() {
+          downloadStatus.textContent = "";
+          var missing = 4 - filledCount();
+          var done = missing === 0;
+          var busy = state.capturing || state.importing;
+          expandBtn.disabled = busy;
+          downloadBtn.disabled = !done || busy;
+          printSheetBtn.disabled = downloadBtn.disabled || state.layout !== "tirinha";
           document.body.classList.toggle("pronta", done);
-          downloadNote.textContent = !done
-            ? "Complete as 4 fotos para baixar."
-            : state.layout === "tirinha"
+          if (state.importing) {
+            downloadNote.textContent = "Carregando fotos…";
+          } else if (state.capturing) {
+            downloadNote.textContent = "Aguarde o fim da contagem.";
+          } else if (!done) {
+            downloadNote.textContent = (missing === 1 ? "Falta 1 foto" : "Faltam " + missing + " fotos") + " para baixar.";
+          } else {
+            downloadNote.textContent = state.layout === "tirinha"
               ? "A folha 10 × 15 traz duas tirinhas para imprimir e recortar."
               : "Para baixar a folha 10 × 15, escolha o formato Tirinha.";
+          }
         }
 
         function seeded(seed) {
@@ -953,11 +1030,46 @@
           }
         }
 
+        function describePreview() {
+          var order = state.photos.map(function (photo, i) {
+            return (i + 1) + ". " + (photo ? photo.photoLabel : "vazia");
+          });
+          var ornaments = [state.lights && "luzinhas", state.snow && "neve", state.holly && "azevinho"].filter(Boolean);
+          return (state.layout === "tirinha" ? "Tirinha vertical" : "Grade 2 × 2") +
+            ", modelo " + state.template.name + ", filtro " + state.filter.name +
+            ". Enfeites: " + (ornaments.join(", ") || "nenhum") +
+            ". Fotos em ordem: " + order.join(", ") +
+            ". Título: " + (titleInput.value.trim() || "Feliz Natal!") +
+            (subtitleInput.value.trim() ? ". Assinatura: " + subtitleInput.value.trim() : "");
+        }
+
+        var previewDialog = document.getElementById("previewDialog");
+        var largePreview = document.getElementById("largePreview");
+        expandBtn.addEventListener("click", function () {
+          updateLargePreview();
+          previewDialog.showModal();
+        });
+        previewDialog.addEventListener("close", function () {
+          if (previewDialog.open) return;
+          largePreview.width = 0;
+          largePreview.removeAttribute("aria-label");
+        });
+
+        function updateLargePreview() {
+          largePreview.width = stripCanvas.width;
+          largePreview.height = stripCanvas.height;
+          largePreview.getContext("2d").drawImage(stripCanvas, 0, 0);
+          largePreview.setAttribute("aria-label", stripCanvas.getAttribute("aria-label"));
+        }
+
         function renderStrip() {
+          downloadStatus.textContent = "";
           var isStrip = state.layout === "tirinha";
           stripCanvas.classList.toggle("grade", !isStrip);
           document.body.classList.toggle("em-grade", !isStrip);
           paint(stripCanvas, state.template, isStrip, 1);
+          stripCanvas.setAttribute("aria-label", describePreview());
+          if (previewDialog.open) updateLargePreview();
           clearTimeout(renderStrip.timer);
           renderStrip.timer = setTimeout(renderChoices, 60);
         }
@@ -978,6 +1090,30 @@
           });
           return c;
         })();
+        function renderOrnaments(tpl) {
+          function background(id) {
+            var ctx = document.querySelector(id + " canvas").getContext("2d");
+            ctx.fillStyle = tpl.bg;
+            ctx.fillRect(0, 0, 240, 120);
+            return ctx;
+          }
+          drawLights(background("#toggleLights"), 240, 12);
+          drawHolly(background("#toggleHolly"), 120, 48, tpl);
+          var snow = background("#toggleSnow");
+          snow.save();
+          snow.translate(120, 60);
+          snow.strokeStyle = tpl.flake;
+          snow.lineWidth = 6;
+          snow.beginPath();
+          for (var i = 0; i < 6; i++) {
+            snow.moveTo(0, 0); snow.lineTo(0, -48);
+            snow.moveTo(-14, -42); snow.lineTo(0, -28); snow.lineTo(14, -42);
+            snow.rotate(Math.PI / 3);
+          }
+          snow.stroke();
+          snow.restore();
+        }
+
         function renderChoices() {
           TEMPLATES.forEach(function (tpl, i) { paint(swatchesBox.children[i].firstChild, tpl, true, 0.18); });
           var src = state.photos.filter(Boolean)[0], base = sample;
@@ -1021,7 +1157,7 @@
             if (item === current) press(box, b);
           });
         }
-        buildChoices(swatchesBox, TEMPLATES, state.template, function (tpl) { state.template = tpl; renderStrip(); });
+        buildChoices(swatchesBox, TEMPLATES, state.template, function (tpl) { state.template = tpl; renderOrnaments(tpl); renderStrip(); });
         buildChoices(filterBox, FILTERS, state.filter, function (f) { state.filter = f; refreshAll(); });
 
         Array.prototype.forEach.call(layoutBox.children, function (b) {
@@ -1030,8 +1166,6 @@
             state.layout = b.getAttribute("data-layout");
             press(layoutBox, b);
             refreshAll();
-            /* no celular a prévia muda de lugar: leva a pessoa até ela */
-            if (narrow()) scrollToEl(document.getElementById("tira"), "start");
           });
         });
 
@@ -1064,12 +1198,20 @@
         }
 
         /* ---------- camera ---------- */
+        function captureLabel() {
+          var remaining = 4 - filledCount();
+          if (!remaining) return "Refazer as 4 fotos";
+          if (remaining === 4) return "Tirar as 4 fotos";
+          if (remaining === 1) return "Tirar a última foto";
+          return "Tirar as " + remaining + " fotos restantes";
+        }
+
         function updateMainBtn() {
           var full = filledCount() === 4, busy = state.capturing;
           mainLabel.textContent = state.starting ? "Ligando a câmera…"
             : state.blocked ? "Tentar de novo"
             : !state.stream ? "Ligar a câmera"
-            : full ? "Refazer as 4 fotos" : "Tirar as 4 fotos";
+            : captureLabel();
           mainBtn.disabled = state.starting;
           mainBtn.hidden = busy;
           cancelBtn.hidden = !busy;
@@ -1079,10 +1221,11 @@
           flipBtn.hidden = stopBtn.hidden = busy || !state.stream;
           clearBtn.hidden = busy || filledCount() === 0;
           document.body.classList.toggle("sem-camera", !!state.blocked && !full);
-          emptyTitle.textContent = state.blocked ? state.blocked[0] : full ? "Tirinha pronta" : "Junte todo mundo";
+          galleryLabel.textContent = full ? "Trocar as 4" : "Escolher da galeria";
+          document.body.classList.toggle("recolhida", full && !state.stream && !state.starting);
+          emptyTitle.textContent = state.blocked ? state.blocked[0] : "Junte todo mundo";
           emptyText.textContent = state.blocked ? state.blocked[1]
-            : full ? "Ligue a câmera se quiser refazer alguma foto."
-            : "São 4 fotos seguidas, com contagem e uma dica de pose. Nada sai deste aparelho.";
+            : "Quatro fotos seguidas, com contagem e uma dica para cada pose.";
           document.body.classList.toggle("fotografando", busy);
         }
 
@@ -1151,16 +1294,16 @@
           });
         }
 
-        /* O erro aparece no próprio visor, e "Enviar fotos" assume o destaque. */
+        /* O erro aparece no próprio visor, e a galeria assume o destaque. */
         function cameraFailed(err) {
           var name = err && err.name;
           state.blocked = name === "NotAllowedError" || name === "SecurityError"
-            ? ["Câmera bloqueada", "Envie 4 fotos da galeria ou libere a câmera nas configurações do navegador."]
-            : name === "NotFoundError" ? ["Nenhuma câmera aqui", "Envie 4 fotos da galeria para montar a tirinha."]
-            : name === "NotReadableError" ? ["Câmera ocupada", "Feche o outro aplicativo que está usando a câmera ou envie 4 fotos da galeria."]
-            : name === "Unsupported" ? ["Câmera indisponível", "Este navegador não libera a câmera nesta página. Envie 4 fotos da galeria."]
-            : ["A câmera não ligou", "Tente de novo ou envie 4 fotos da galeria."];
-          setStatus("");
+            ? ["Câmera bloqueada", "Escolha fotos da galeria ou libere a câmera nas configurações do navegador."]
+            : name === "NotFoundError" ? ["Nenhuma câmera aqui", "Escolha fotos da galeria para montar a tirinha."]
+            : name === "NotReadableError" ? ["Câmera ocupada", "Feche o outro aplicativo que está usando a câmera ou escolha fotos da galeria."]
+            : name === "Unsupported" ? ["Câmera indisponível", "Este navegador não libera a câmera nesta página. Escolha fotos da galeria."]
+            : ["A câmera não ligou", "Tente de novo ou escolha fotos da galeria."];
+          setStatus(filledCount() === 4 ? state.blocked[0] + ". Suas fotos foram mantidas." : "", true);
           anuncio.textContent = state.blocked.join(". ");
         }
 
@@ -1180,7 +1323,7 @@
           showStage();
           setStatus(previous ? "Virando a câmera…" : "Autorize o uso da câmera quando o navegador pedir.");
           openStream(facing).then(function () {
-            setStatus("Câmera ligada. Enquadre todo mundo e toque em “" + (filledCount() === 4 ? "Refazer" : "Tirar") + " as 4 fotos”.");
+            setStatus("Câmera ligada. Enquadre todo mundo e toque em “" + captureLabel() + "”.");
           }, function (err) {
             if (!previous) { cameraFailed(err); return; }
             return openStream(previous).then(function () {
@@ -1221,11 +1364,12 @@
 
         function captureSequence(indices) {
           if (!state.stream || state.capturing) return;
+          invalidateImport();
           var token = ++state.cancelToken;
-          var single = indices.length === 1;
-          var opener = single ? thumbEls[indices[0]].btn : mainBtn;
+          var retake = indices.length === 1 && !!state.photos[indices[0]];
+          var opener = retake ? thumbEls[indices[0]].btn : mainBtn;
+          var captured = 0;
           state.capturing = true;
-          state.before = state.photos.slice();
           updateMainBtn(); refreshThumbs();
           setStatus("");
           poseText.textContent = POSES[indices[0]];
@@ -1259,6 +1403,9 @@
                 beep(1320, 0.09, 0.07);
                 var frame = captureFrame();
                 if (frame) {
+                  if (!captured) state.before = state.photos.slice();
+                  captured++;
+                  frame.photoLabel = "Câmera, captura " + (++state.captureNumber);
                   state.photos[idx] = frame;
                   refreshAll();
                 }
@@ -1274,16 +1421,16 @@
             /* cancelada: quem cancelou já arrumou a tela, e outra sequência pode estar em curso */
             if (token !== state.cancelToken) return;
             state.capturing = false;
-            if (filledCount() === 4) {
-              poseText.textContent = "Pronto!";
-              setStatus(single ? "Foto " + (indices[0] + 1) + " refeita." : "Tirinha pronta. Para refazer uma foto só, toque nela.");
+            if (captured === indices.length) {
+              poseText.textContent = filledCount() === 4 ? "Pronto!" : IDLE_POSE;
+              setStatus(retake ? "Foto " + (indices[0] + 1) + " refeita." : "Tirinha pronta. Para refazer uma foto só, toque nela.");
             } else {
               poseText.textContent = IDLE_POSE;
               setStatus("Uma das fotos falhou. Tente de novo.", true);
             }
             refreshAll(); updateMainBtn();
             keepFocus(opener);
-            if (filledCount() === 4) showResult(!single);
+            if (filledCount() === 4 && captured === indices.length) showResult(!retake);
           });
         }
 
@@ -1292,7 +1439,8 @@
           if (!state.stream) {
             startCamera(state.facing);
           } else {
-            captureSequence([0, 1, 2, 3]);
+            var slots = emptySlots();
+            captureSequence(slots.length ? slots : [0, 1, 2, 3]);
           }
         });
 
@@ -1312,6 +1460,7 @@
 
         clearBtn.addEventListener("click", function () {
           if (state.capturing) return;
+          invalidateImport();
           state.before = state.photos;
           state.photos = [null, null, null, null];
           setStatus("Fotos apagadas.");
@@ -1322,6 +1471,7 @@
 
         undoBtn.addEventListener("click", function () {
           if (state.capturing || !state.before) return;
+          invalidateImport();
           state.photos = state.before;
           state.before = null;
           setStatus("Fotos anteriores de volta.");
@@ -1351,52 +1501,111 @@
           return c;
         }
 
+        async function readPhoto(file) {
+          var url = URL.createObjectURL(file);
+          try {
+            var image = new Image();
+            image.src = url;
+            await image.decode();
+            var photo = imageToPhotoCanvas(image);
+            photo.photoLabel = file.name;
+            return photo;
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        }
+
+        /* Uma nova escolha, captura, limpeza ou restauração invalida leituras pendentes.
+           Só substituímos as fotos e o histórico quando todo o lote já abriu. */
+        function invalidateImport() {
+          if (state.importing) {
+            state.importing = false;
+            refreshDownloads();
+          }
+          return ++state.importId;
+        }
+
+        async function importPhotos(input, index) {
+          var files = Array.from(input.files);
+          input.value = "";
+          if (!files.length || state.capturing) return;
+          var id = invalidateImport();
+          var single = index !== undefined;
+          var slots = single ? [index] : emptySlots();
+          if (!slots.length) {
+            if (files.length !== 4) {
+              setStatus(state.stream
+                ? "Escolha quatro fotos juntas. Para trocar só uma pela galeria, desligue a câmera e toque na miniatura."
+                : "Escolha quatro fotos juntas ou toque na miniatura para trocar só uma.", true);
+              return;
+            }
+            slots = [0, 1, 2, 3];
+          }
+          if (files.length > slots.length) {
+            setStatus("Escolha apenas as fotos que faltam para completar a montagem.", true);
+            return;
+          }
+
+          state.importing = true;
+          refreshDownloads();
+          setStatus("Carregando suas fotos…");
+          var photos;
+          try {
+            photos = await Promise.all(files.map(readPhoto));
+          } catch (error) {
+            if (id === state.importId) {
+              state.importing = false;
+              refreshDownloads();
+              setStatus("Não foi possível abrir a seleção. Tente usar JPG ou PNG.", true);
+            }
+            return;
+          }
+          if (id !== state.importId) return;
+          state.importing = false;
+          state.before = state.photos.slice();
+          photos.forEach(function (photo, i) { state.photos[slots[i]] = photo; });
+
+          var missing = 4 - filledCount();
+          if (single) {
+            setStatus("Foto " + (index + 1) + " trocada.");
+          } else if (missing) {
+            setStatus((missing === 1 ? "Falta uma foto" : "Faltam " + missing + " fotos") + ". Use a galeria ou a câmera.");
+          } else {
+            setStatus("Montagem pronta. Escolha o modelo e escreva o recado.");
+          }
+          refreshAll(); updateMainBtn();
+          if (!missing) showResult(!single);
+        }
+
+        var replacement = null;
+        replaceInput.addEventListener("cancel", function () {
+          if (replacement && replacement.id === state.importId) {
+            setStatus("Troca cancelada. Suas fotos foram mantidas.");
+            keepFocus(thumbEls[replacement.index].btn);
+          }
+          replacement = null;
+        });
+        replaceInput.addEventListener("change", function () {
+          var target = replacement;
+          replacement = null;
+          if (!target || target.id !== state.importId) {
+            replaceInput.value = "";
+            return;
+          }
+          keepFocus(thumbEls[target.index].btn);
+          importPhotos(replaceInput, target.index);
+        });
         uploadBtn.addEventListener("click", function () {
+          invalidateImport();
+          replacement = null;
           fileInput.click();
         });
-
+        fileInput.addEventListener("cancel", function () {
+          setStatus("Seleção cancelada.");
+          keepFocus(uploadBtn);
+        });
         fileInput.addEventListener("change", function () {
-          var files = Array.prototype.slice.call(fileInput.files || []);
-          fileInput.value = "";
-          if (!files.length) return;
-          state.before = state.photos.slice();
-          if (filledCount() === 4) state.photos = [null, null, null, null];
-          var emptySlots = [];
-          state.photos.forEach(function (p, i) { if (!p) emptySlots.push(i); });
-          var toLoad = files.slice(0, emptySlots.length);
-          var loaded = 0, failed = 0;
-          setStatus("Carregando suas fotos…");
-
-          toLoad.forEach(function (file, k) {
-            var url = URL.createObjectURL(file);
-            var img = new Image();
-            img.onload = function () {
-              state.photos[emptySlots[k]] = imageToPhotoCanvas(img);
-              URL.revokeObjectURL(url);
-              loaded++;
-              refreshAll(); updateMainBtn();
-              if (loaded + failed === toLoad.length) finishUpload(loaded, failed);
-            };
-            img.onerror = function () {
-              URL.revokeObjectURL(url);
-              failed++;
-              if (loaded + failed === toLoad.length) finishUpload(loaded, failed);
-            };
-            img.src = url;
-          });
-
-          function finishUpload(ok, bad) {
-            if (filledCount() === 4) {
-              setStatus("Tirinha pronta. Escolha o modelo e escreva o recado.");
-            } else if (ok > 0) {
-              setStatus("Fotos que faltam: " + (4 - filledCount()) + ". Envie mais ou ligue a câmera.");
-            }
-            if (bad > 0) {
-              setStatus("Arquivos que não abriram: " + bad + ". Envie em JPG ou PNG.", true);
-            }
-            refreshAll(); updateMainBtn();
-            if (ok > 0 && filledCount() === 4) showResult(true);
-          }
+          importPhotos(fileInput);
         });
 
         /* ---------- downloads ---------- */
@@ -1427,7 +1636,7 @@
         downloadBtn.addEventListener("click", function () {
           renderStrip();
           downloadCanvas(stripCanvas, state.layout === "tirinha" ? "tirinha-de-natal-2026.png" : "grade-de-natal-2026.png");
-          downloadNote.textContent = "Download iniciado. Procure na pasta de downloads.";
+          downloadStatus.textContent = "Download iniciado. Confira seus arquivos.";
         });
 
         printSheetBtn.addEventListener("click", function () {
@@ -1461,13 +1670,15 @@
           ctx.stroke();
           ctx.restore();
           downloadCanvas(sheet, "tirinhas-de-natal-10x15.png");
-          downloadNote.textContent = "Download iniciado. Imprima em papel fotográfico e recorte na linha tracejada.";
+          downloadStatus.textContent = "Download iniciado. Imprima em papel fotográfico e recorte na linha tracejada.";
         });
 
         /* ---------- init ---------- */
+        renderOrnaments(state.template);
+        drawLights(document.getElementById("garland").getContext("2d"), 880, 8);
         refreshAll();
         updateMainBtn();
-        setStatus("Sem câmera? Envie 4 fotos da galeria.");
+        setStatus("Escolha até quatro fotos ou ligue a câmera.");
         if (document.fonts && document.fonts.ready) {
           document.fonts.ready.then(refreshAll);
           TEMPLATES.map(function (t) { return t.weight + " 60px " + t.face; }).concat("800 60px " + ANYBODY, "500 40px " + SANS)
