@@ -104,6 +104,8 @@ test("refazer bloqueia a ampliação e os downloads até parar a contagem", { ta
 
 test("as amostras acompanham a primeira foto e o modelo escolhido", async ({ page }) => {
   const samples = group => page.locator(group + " canvas").evaluateAll(items => items.map(item => item.toDataURL()));
+  // As amostras são desenhadas após a prévia principal.
+  await expect.poll(async () => new Set(await samples("#filterPills")).size).toBe(5);
   const initial = await samples("#filterPills");
   await importPhotos(page);
   await expect.poll(() => samples("#filterPills")).not.toEqual(initial);
