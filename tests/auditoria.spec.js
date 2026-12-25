@@ -123,3 +123,29 @@ test("as amostras acompanham a primeira foto e o modelo escolhido", async ({ pag
   await page.locator("#clearBtn").click();
   await expect.poll(() => samples("#filterPills")).toEqual(initial);
 });
+
+test("a troca deixa espaço para ampliar e os enfeites ficam alinhados no computador", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await importPhotos(page);
+  const file = (await photoFiles(page))[1];
+  const pending = page.waitForEvent("filechooser");
+  await page.locator(".thumb").nth(2).click();
+  await (await pending).setFiles(file);
+  await expect(page.locator("#status")).toHaveText("Foto 3 trocada.");
+  async function checkSpacing() {
+    const expand = await page.locator("#expandBtn").boundingBox();
+    const bar = await page.locator(".saida").boundingBox();
+    expect(expand.y).toBeGreaterThanOrEqual(0);
+    expect(bar.y - expand.y - expand.height).toBeGreaterThanOrEqual(12);
+  }
+  await checkSpacing();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await checkSpacing();
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const rows = await page.locator(".marca").evaluateAll(buttons =>
+    buttons.map(button => button.getBoundingClientRect().top)
+  );
+  expect(rows).toHaveLength(3);
+  expect(new Set(rows).size).toBe(1);
+});
