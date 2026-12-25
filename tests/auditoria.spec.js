@@ -149,3 +149,38 @@ test("a troca deixa espaço para ampliar e os enfeites ficam alinhados no comput
   expect(rows).toHaveLength(3);
   expect(new Set(rows).size).toBe(1);
 });
+
+test("os filtros preservam palavras inteiras e a grade mantém 2 × 2 na mesma linha", async ({ page }) => {
+  await importPhotos(page);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 568 });
+    const broken = await page.locator('#filterPills button, [data-layout="grade"]').evaluateAll(buttons => {
+      const result = [];
+      const range = document.createRange();
+      for (const button of buttons) {
+        const text = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+        while (text.nextNode()) {
+          const node = text.currentNode;
+          for (const match of node.data.matchAll(/2\s*×\s*2|\S+/g)) {
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            if (range.getClientRects().length > 1) result.push(match[0]);
+          }
+        }
+      }
+      return result;
+    });
+    expect(broken, width + " px").toEqual([]);
+  }
+});
+
+test("os quatro modelos seguem a proporção da grade e voltam à tirinha", async ({ page }) => {
+  await importPhotos(page);
+  for (const format of ["grade", "tirinha"]) {
+    await page.locator('[data-layout="' + format + '"]').click();
+    const ratio = await page.locator("#stripCanvas").evaluate(canvas => canvas.width / canvas.height);
+    await expect.poll(() => page.locator("#swatches canvas").evaluateAll(items =>
+      items.map(canvas => canvas.width / canvas.height)
+    )).toEqual(Array(4).fill(expect.closeTo(ratio, 2)));
+  }
+});

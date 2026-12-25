@@ -277,7 +277,8 @@
       .escolhas { display: grid; gap: 12px 8px; }
       #swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       #swatches .escolha { font-size: 0.75rem; }
-      #filterPills { grid-template-columns: repeat(3, 1fr); }
+      #filterPills { grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.1rem), 1fr)); }
+      #filterPills .escolha { overflow-wrap: normal; }
 
       .escolha {
         flex-direction: column; justify-content: flex-start; gap: 8px; padding: 0; min-height: 0;
@@ -323,6 +324,7 @@
 
       /* Tirinha pronta no celular: o letreiro recolhe para o disparador não ficar sob a barra de download. */
       @media (max-width: 600px) {
+        .seletor button { padding-inline: 4px; }
         .recolhida .console { min-height: 100px; padding: 8px 0; }
         .recolhida .bolacha { width: 52px; height: 52px; }
         .pronta h1 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
@@ -360,7 +362,6 @@
           gap: 8px; padding: 4px 0; font-size: 0.875rem;
         }
         .marca .nome { grid-column: 1 / -1; }
-        #filterPills { grid-template-columns: repeat(5, 1fr); }
 
         #swatches .escolha { font-size: 0.8125rem; }
       }
@@ -425,7 +426,7 @@
         .aviso button { min-height: 44px; padding: 6px 10px; font-size: 0.875rem; }
         .countdown { font-size: 9rem; }
         #swatches { max-width: 340px; }
-        #filterPills { grid-template-columns: repeat(5, 1fr); max-width: 460px; }
+        #filterPills { max-width: 460px; }
         .em-grade .oficina { grid-template-columns: max(110px, 100dvh - 205px) minmax(0, 1fr); grid-template-areas: "visor visor" "tira opcoes" "saida saida"; }
         #expandBtn { font-size: 0.8125rem; padding: 4px 0; margin-top: 8px; }
         .desligada .console { grid-template-columns: 1fr; }
@@ -507,7 +508,7 @@
             <h2 id="h-formato">Formato</h2>
             <div class="seletor" id="layoutPills" role="group" aria-labelledby="h-formato">
               <button type="button" data-layout="tirinha" aria-pressed="true">Tirinha</button>
-              <button type="button" data-layout="grade" aria-pressed="false">Grade 2 × 2</button>
+              <button type="button" data-layout="grade" aria-pressed="false"><span>Grade <span class="nao-quebra">2 × 2</span></span></button>
             </div>
           </div>
           <div class="grupo">
@@ -1080,13 +1081,16 @@
           downloadStatus.textContent = "";
           var isStrip = state.layout === "tirinha";
           cancelAnimationFrame(renderStrip.frame);
+          var layoutChanged = stripCanvas.classList.contains("grade") !== !isStrip;
           stripCanvas.classList.toggle("grade", !isStrip);
           document.body.classList.toggle("em-grade", !isStrip);
           paint(stripCanvas, state.template, isStrip, 1);
           stripCanvas.setAttribute("aria-label", describePreview());
           if (previewDialog.open) updateLargePreview();
           clearTimeout(renderStrip.timer);
-          renderStrip.timer = setTimeout(renderChoices, 60);
+          // A troca de formato muda a altura dos modelos e precisa acompanhar a prévia.
+          if (layoutChanged) renderChoices();
+          else renderStrip.timer = setTimeout(renderChoices, 60);
         }
 
         /* Digitando, no máximo um desenho por quadro. */
@@ -1136,7 +1140,7 @@
         }
 
         function renderChoices() {
-          TEMPLATES.forEach(function (tpl, i) { paint(swatchesBox.children[i].firstChild, tpl, true, 0.18); });
+          TEMPLATES.forEach(function (tpl, i) { paint(swatchesBox.children[i].firstChild, tpl, state.layout === "tirinha", 0.18); });
           var src = state.photos.filter(Boolean)[0], base = sample;
           if (src) {
             base = document.createElement("canvas");
