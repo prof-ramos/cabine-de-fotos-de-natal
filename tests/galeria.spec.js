@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("./fixtures");
 
 async function select(page, colors) {
   await page.evaluate(async colors => {
@@ -23,7 +23,6 @@ function pixels(page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.route("https://fonts.**", route => route.abort());
   await page.goto("/");
 });
 
@@ -83,6 +82,9 @@ test("lotes concorrentes, excesso e limpeza não alteram fotos já confirmadas",
   await page.waitForFunction(() => activeURLs.size === 0);
   expect(await pixels(page)).toEqual([[128, 128, 128], [0, 0, 0], [0, 0, 0], [255, 255, 255]]);
   await select(page, ["red", "blue", "lime", "white"]);
+  await expect(page.locator("#expandBtn")).toBeDisabled();
+  await expect(page.locator("#downloadBtn")).toBeDisabled();
+  await expect(page.locator("#printSheetBtn")).toBeDisabled();
   await page.evaluate(() => releaseLatest(4));
   await expect.poll(() => pixels(page)).toEqual([[255, 0, 0], [0, 0, 255], [0, 255, 0], [255, 255, 255]]);
   await select(page, ["white", "white", "white", "white"]);
@@ -91,6 +93,8 @@ test("lotes concorrentes, excesso e limpeza não alteram fotos já confirmadas",
   await page.waitForFunction(() => activeURLs.size === 0);
   await expect(page.locator(".thumb.filled")).toHaveCount(0);
   await expect(page.locator("#downloadBtn")).toBeDisabled();
+  await page.locator("#undoBtn").click();
+  expect(await pixels(page)).toEqual([RED, BLUE, [0, 255, 0], WHITE]);
 });
 
 test("miniaturas transparentes não acumulam pixels de fotos anteriores", async ({ page }) => {
@@ -133,13 +137,15 @@ async function png(page, color) {
 test("tocar em uma miniatura troca só aquela foto", async ({ page }) => {
   await select(page, ["white", "black", "gray", "red"]);
   await expect(page.locator(".thumb.filled")).toHaveCount(4);
-  await expect(page.locator(".thumb").nth(2)).toHaveAttribute("aria-label", "Foto 3, trocar por outra da galeria");
+  await expect(page.locator(".thumb").nth(2)).toHaveAttribute("aria-label", "Foto 3, foto.png, trocar pela galeria");
   await replace(page, 2, await png(page, "blue"));
   await expect(page.locator("#status")).toHaveText("Foto 3 trocada.");
   expect(await pixels(page)).toEqual([WHITE, BLACK, BLUE, RED]);
+  await expect(page.locator(".thumb").nth(2)).toHaveAccessibleName("Foto 3, nova.png, trocar pela galeria");
   await expect(page.locator("#downloadBtn")).toBeEnabled();
   await expect(page.locator("#printSheetBtn")).toBeEnabled();
   await page.locator("#undoBtn").click();
+  await expect(page.locator(".thumb").nth(2)).toHaveAccessibleName("Foto 3, foto.png, trocar pela galeria");
   expect(await pixels(page)).toEqual([WHITE, BLACK, GRAY, RED]);
 });
 

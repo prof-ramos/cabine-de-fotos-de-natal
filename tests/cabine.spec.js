@@ -1,30 +1,5 @@
-const { test: base, expect } = require("@playwright/test");
+const { test, expect, COLORS, importPhotos, colors } = require("./fixtures");
 const { readFile } = require("node:fs/promises");
-
-const test = base.extend({
-  page: async ({ page, baseURL }, use) => {
-    const errors = [];
-    const requests = [];
-    page.on("pageerror", error => errors.push(error.message));
-    await page.context().route(/^https?:\/\//, route => {
-      const request = route.request();
-      const url = new URL(request.url());
-      const local = url.origin === baseURL;
-      const fontStyle = url.origin === "https://fonts.googleapis.com" &&
-        url.pathname === "/css2" && request.resourceType() === "stylesheet";
-      const font = url.origin === "https://fonts.gstatic.com" && request.resourceType() === "font";
-      const allowed = (local || fontStyle || font) &&
-        request.method() === "GET" && request.postDataBuffer() === null;
-      requests.push({ url: url.href, method: request.method(), allowed });
-      if (!allowed) return route.abort();
-      if (local) return route.continue();
-      return route.fulfill({ contentType: "text/css", body: "" });
-    });
-    await use(page);
-    expect(errors).toEqual([]);
-    expect(requests.filter(request => !request.allowed)).toEqual([]);
-  }
-});
 
 test("abertura com quatro espaços vazios e downloads bloqueados", async ({ page }) => {
   await page.goto("/");
@@ -33,28 +8,6 @@ test("abertura com quatro espaços vazios e downloads bloqueados", async ({ page
   await expect(page.locator("#downloadBtn")).toBeDisabled();
   await expect(page.locator("#printSheetBtn")).toBeDisabled();
 });
-
-const COLORS = [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0]];
-
-async function importPhotos(page, count = 4) {
-  const images = await page.evaluate(colors => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 40;
-    canvas.height = 30;
-    const ctx = canvas.getContext("2d");
-    return colors.map(color => {
-      ctx.fillStyle = "rgb(" + color.join(",") + ")";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL().split(",")[1];
-    });
-  }, COLORS);
-  await page.locator("#fileInput").setInputFiles(images.slice(0, count).map((image, i) => ({
-    name: `foto-${i}.png`,
-    mimeType: "image/png",
-    buffer: Buffer.from(image, "base64")
-  })));
-  await expect(page.locator(".thumb.filled")).toHaveCount(count);
-}
 
 async function pixelDigest(canvas) {
   const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
@@ -67,7 +20,7 @@ async function thumbnailPixels(page) {
   return Promise.all(canvases.map(canvas => canvas.evaluate(pixelDigest)));
 }
 
-test("câmera captura quatro poses e refaz só a segunda", async ({ page }) => {
+test("câmera captura quatro poses e refaz só a segunda", { tag: "@camera" }, async ({ page }) => {
   test.setTimeout(45000);
   await page.goto("/");
   await page.evaluate(() => {
@@ -93,6 +46,8 @@ test("câmera captura quatro poses e refaz só a segunda", async ({ page }) => {
   const after = await thumbnailPixels(page);
   expect(after[1]).not.toEqual(before[1]);
   for (const i of [0, 2, 3]) expect(after[i]).toEqual(before[i]);
+  await page.locator("#undoBtn").click();
+  expect(await thumbnailPixels(page)).toEqual(before);
 });
 
 test("galeria mantém a ordem das fotos quando a câmera é recusada", async ({ page }) => {
@@ -105,11 +60,7 @@ test("galeria mantém a ordem das fotos quando a câmera é recusada", async ({ 
   await page.locator("#mainBtn").click();
   await expect(page.locator("#emptyTitle")).toHaveText("Câmera bloqueada");
   await importPhotos(page);
-  const colors = await page.locator(".thumb canvas").evaluateAll(canvases => canvases.map(canvas => {
-    const pixel = canvas.getContext("2d").getImageData(canvas.width / 2, canvas.height / 2, 1, 1);
-    return Array.from(pixel.data.slice(0, 3));
-  }));
-  expect(colors).toEqual(COLORS);
+  expect(await colors(page)).toEqual(COLORS);
 });
 
 async function downloadPng(page, button = "#downloadBtn") {
@@ -163,6 +114,7 @@ test("formatos e impressão com duas cópias e guia de corte central", async ({ 
   await expect(page.locator("#printSheetBtn")).toBeDisabled();
   const grid = await downloadPng(page);
   expect(await grid.evaluate(dimensions)).toEqual([1440, 1483]);
+  expect(await grid.evaluate(pixelDigest)).toEqual(await page.locator("#stripCanvas").evaluate(pixelDigest));
 });
 
 test("personalização e privacidade preservam a prévia no PNG sem enviar fotos", async ({ page }) => {
@@ -215,7 +167,7 @@ test("no celular, a barra de download não cobre o disparador", async ({ page })
   expect(button.y + button.height).toBeLessThanOrEqual(bar.y);
 });
 
-test("no celular estreito, todos os controles cabem com a câmera ligada e fotos faltando", async ({ page }) => {
+test("no celular estreito, todos os controles cabem com a câmera ligada e fotos faltando", { tag: "@camera" }, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/");
   await importPhotos(page, 2);
@@ -239,10 +191,10 @@ test("no celular estreito, todos os controles cabem com a câmera ligada e fotos
 test("a descrição da prévia acompanha formato, modelo e fotos", async ({ page }) => {
   await page.goto("/");
   const preview = page.locator("#stripCanvas");
-  await expect(preview).toHaveAttribute("aria-label", "Prévia da tirinha, modelo Clássica, com 0 de 4 fotos");
+  await expect(preview).toHaveAccessibleName(/^Tirinha vertical, modelo Clássica,.*0 de 4 fotos.*1\. vazia, 2\. vazia, 3\. vazia, 4\. vazia/);
   await importPhotos(page);
   await page.locator("[data-layout=grade]").click();
   await page.locator("#swatches").getByText("Pinheiro").click();
-  await expect(preview).toHaveAttribute("aria-label", "Prévia da grade 2 × 2, modelo Pinheiro, com 4 de 4 fotos");
+  await expect(preview).toHaveAccessibleName(/^Grade 2 × 2, modelo Pinheiro,.*4 de 4 fotos.*1\. foto-1\.png, 2\. foto-2\.png, 3\. foto-3\.png, 4\. foto-4\.png/);
   await expect(page.locator("#downloadNote")).toHaveText("Para baixar a folha 10 × 15, escolha o formato Tirinha.");
 });
